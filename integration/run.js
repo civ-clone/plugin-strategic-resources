@@ -57,6 +57,17 @@ const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'resources-')),
 process.stdout.write(`games and saves in ${directory}\n`);
 require('./build')(webRenderer, bundle);
 
+check('the UI package imports only what the renderer’s packages export', () => {
+  try {
+    execFileSync('npm', ['run', '--silent', 'test:packages'], {
+      cwd: webRenderer,
+      encoding: 'utf8',
+    });
+  } catch (error) {
+    throw new Error(`${error.stdout ?? ''}${error.stderr ?? ''}`);
+  }
+});
+
 ['civ1', 'civ1-enhanced', 'civ2', 'civ2-enhanced'].forEach((set) => {
   const file = (name) => path.join(directory, `${set}-${name}.json`),
     env = { SR_SET: set };

@@ -21,6 +21,7 @@ import Game from '@civ-clone/core-game/Game';
 import { IConstructor } from '@civ-clone/core-registry/Registry';
 import Player from '@civ-clone/core-player/Player';
 import Resource from '@civ-clone/core-resource/Resource';
+import { conditionFor } from './needs';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 
 /** What uses one of a resource while it exists: a unit's type or a city improvement's, and the resource. */
@@ -108,9 +109,7 @@ export const registerNeeds = (
           id: `${owner}:city/build/needs-resource/${Item.name}`,
           subject: Item,
           relation: 'requires',
-          targets: [
-            new Condition(`strategic-resources:free/${ResourceType.name}`),
-          ],
+          targets: [new Condition(conditionFor(ResourceType))],
         })
     )
   );

@@ -38,10 +38,18 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      # The branch that gives the add-on what its page part needs (web-renderer#2112), until it's merged and gone.
+      - id: renderer
+        run: |
+          if git ls-remote --exit-code https://github.com/civ-clone/web-renderer.git refs/heads/feat/strategic-resources >/dev/null; then
+            echo "ref=feat/strategic-resources" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
         with:
           repository: civ-clone/web-renderer
-          ref: main
+          ref: ${{ steps.renderer.outputs.ref }}
           path: web-renderer
       - uses: pnpm/action-setup@v4
         with:
@@ -58,3 +66,7 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
         working-directory: web-renderer
       - run: node integration/run.js web-renderer
+      # With the plugin and its UI package installed, the renderer still type-checks: what the build writes for them
+      #  (their loaders, page parts and translations) is code TypeScript takes.
+      - run: npm run build:generate-translations-ts && npx tsc --noEmit -p tsconfig.json
+        working-directory: web-renderer
