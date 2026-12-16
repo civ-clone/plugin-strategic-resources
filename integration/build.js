@@ -37,10 +37,26 @@ module.exports = (webRenderer, outfile) => {
       })
   );
 
-  execFileSync(process.execPath, ['buildPluginList.js'], {
-    cwd: webRenderer,
-    stdio: ['ignore', 'ignore', 'inherit'],
-  });
+  // web-renderer leaves `core-territory` out of its plugins until Culture is offered, so a game with Culture can be
+  //  saved here only with it back in. The checkout's own `package.json` is put back straight after.
+  const manifest = path.join(webRenderer, 'package.json'),
+    original = fs.readFileSync(manifest, 'utf8'),
+    details = JSON.parse(original);
+
+  details['civ-clone'].excludes = details['civ-clone'].excludes.filter(
+    (name) => name !== 'core-territory'
+  );
+
+  try {
+    fs.writeFileSync(manifest, JSON.stringify(details, null, 2));
+    execFileSync(process.execPath, ['buildPluginList.js'], {
+      cwd: webRenderer,
+      stdio: ['ignore', 'ignore', 'inherit'],
+    });
+  } finally {
+    fs.writeFileSync(manifest, original);
+  }
+
   fs.mkdirSync(path.dirname(driver), { recursive: true });
   fs.copyFileSync(path.join(__dirname, 'play.ts'), driver);
   require(path.join(webRenderer, 'node_modules/esbuild')).buildSync({

@@ -11,6 +11,11 @@
     "civilization",
     "civ-clone-plugin"
   ],
+  "civ-clone": {
+    "importsOnly": [
+      "@civ-clone/core-territory"
+    ]
+  },
   "peerDependencies": {
     "@civ-clone/base-terrain-feature": "^0.1.1",
     "@civ-clone/core-city": "^0.1.28",
