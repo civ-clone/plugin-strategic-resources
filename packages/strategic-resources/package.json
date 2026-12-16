@@ -24,7 +24,7 @@
     "@civ-clone/base-science-advance-refining": "^0.1.0",
     "@civ-clone/base-science-advance-steamengine": "^0.1.0",
     "@civ-clone/base-strategic-resources": "^0.1.0",
-    "@civ-clone/base-unit-upgrade": "^0.3.0",
+    "@civ-clone/base-unit-upgrade": "^0.2.2",
     "@civ-clone/core-city": "^0.1.28",
     "@civ-clone/core-city-build": "^0.1.28",
     "@civ-clone/core-game": "^0.1.20",
