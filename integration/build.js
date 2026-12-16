@@ -14,27 +14,42 @@ module.exports = (webRenderer, outfile) => {
   // `SR_OVERRIDES`: checkouts of engine packages to play in place of the ones installed, comma separated. Each is copied
   //  inside `node_modules`, so that what it imports is the checkout's, and stands in for every import of the package.
   const overrides = Object.fromEntries(
-    (process.env.SR_OVERRIDES ?? '')
-      .split(',')
-      .filter(Boolean)
-      .map((source) => {
-        const { name } = JSON.parse(
-            fs.readFileSync(path.join(source, 'package.json'), 'utf8')
-          ),
-          copy = path.join(
-            webRenderer,
-            'node_modules/.strategic-resources-overrides',
-            path.basename(name)
-          );
+    [
+      // One from before `UpgradeAllowed` is stood in for by this repository's.
+      ...(fs.existsSync(
+        path.join(
+          webRenderer,
+          'node_modules/@civ-clone/base-unit-upgrade/lib/mayUpgrade.js'
+        )
+      )
+        ? []
+        : [
+            fs.realpathSync(
+              path.resolve(
+                __dirname,
+                '../node_modules/@civ-clone/base-unit-upgrade'
+              )
+            ),
+          ]),
+      ...(process.env.SR_OVERRIDES ?? '').split(',').filter(Boolean),
+    ].map((source) => {
+      const { name } = JSON.parse(
+          fs.readFileSync(path.join(source, 'package.json'), 'utf8')
+        ),
+        copy = path.join(
+          webRenderer,
+          'node_modules/.strategic-resources-overrides',
+          path.basename(name)
+        );
 
-        fs.cpSync(source, copy, {
-          recursive: true,
-          filter: (file) =>
-            !['tests', 'node_modules', '.git'].includes(path.basename(file)),
-        });
+      fs.cpSync(source, copy, {
+        recursive: true,
+        filter: (file) =>
+          !['tests', 'node_modules', '.git'].includes(path.basename(file)),
+      });
 
-        return [name, copy];
-      })
+      return [name, copy];
+    })
   );
 
   // web-renderer leaves `core-territory` out of its plugins until Culture is offered, so a game with Culture can be

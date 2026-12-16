@@ -11,6 +11,8 @@ resource for as long as they exist:
 | Oil      | Refining      | Tank, Fighter, Bomber, Cruiser, Battleship, Carrier, Submarine | Destroyer, Helicopter, Stealth Fighter, Stealth Bomber, AEGIS Cruiser |
 | Uranium  | Atomic Theory | Nuclear, Nuclear Plant                                         |                                                                       |
 
+- A resource is also shown by any advance that allows something needing it, such as Steel in Civilization, which allows
+  the Battleship.
 - Resources come from deposits, put in the world as it's made, each with an amount. A deposit is its tile owner's where
   the game has territory (Culture), and otherwise the player's whose city has the tile in its area. No mine or road is
   needed, and a deposit changes nothing of what its tile yields.
@@ -22,16 +24,19 @@ resource for as long as they exist:
 
 ## Packages
 
-| Package                                                | What it is                                                                    |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| `core-resource`                                        | Deposits, who holds them, and what uses them. It has no resources of its own. |
-| `base-strategic-resources`                             | The five resources, and where each is found.                                  |
-| `strategic-resources`                                  | The add-on: its rules, for any rule set.                                      |
-| `strategic-resources-civ1`, `strategic-resources-civ2` | What each set's units and city improvements use.                              |
+| Package                                                | What it is                                       |
+| ------------------------------------------------------ | ------------------------------------------------ |
+| `strategic-resources`                                  | The add-on: its rules, for any rule set.         |
+| `strategic-resources-civ1`, `strategic-resources-civ2` | What each set's units and city improvements use. |
+
+The deposits themselves, who holds them and what uses them are
+[`core-resource`](https://github.com/civ-clone/core-resource), and the five resources and where each is found are
+[`base-strategic-resources`](https://github.com/civ-clone/base-strategic-resources), both on npm.
 
 ## Development
 
-`pnpm install --ignore-scripts`, then `npm run build` and `npm test`. To play it, with a web-renderer checkout of your
+`pnpm install --ignore-scripts`, then `npm run build` and `npm test`. `node integration/run.js <web-renderer>` plays it in
+each rule set and checks the games. To play one game, with a web-renderer checkout of your
 own (the packages are copied into its `node_modules`):
 
 ```sh

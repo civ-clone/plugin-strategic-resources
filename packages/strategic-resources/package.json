@@ -14,7 +14,13 @@
   "civ-clone": {
     "addOn": {
       "id": "strategic-resources"
-    }
+    },
+    "importsOnly": [
+      "@civ-clone/base-science-advance-atomictheory",
+      "@civ-clone/base-science-advance-ironworking",
+      "@civ-clone/base-science-advance-refining",
+      "@civ-clone/base-science-advance-steamengine"
+    ]
   },
   "peerDependencies": {
     "@civ-clone/base-civilization-barbarian": "^0.1.1",

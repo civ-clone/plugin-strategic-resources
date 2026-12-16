@@ -64,6 +64,10 @@ const [scenario, file] = process.argv.slice(2),
         ].includes(channel)
       ) {
         sent.push({ channel, data });
+
+        if (channel === 'saveGame') {
+          atSave = state();
+        }
       }
     },
   },
@@ -111,8 +115,14 @@ let reach: { [start: string]: any } = {},
   onWonders = 0,
   world: any = null,
   starts: string[] = [],
-  over = false;
+  over = false,
+  // What each player had as the game was saved, and as it was loaded, before anybody played on.
+  atSave: any = null,
+  atLoad: any = null;
 
+engine.on('game:loaded', () => {
+  atLoad = state();
+});
 engine.on('world:built', (built: any) => {
   world = built;
 });
@@ -196,21 +206,36 @@ const rules = (): any => {
     withCities = players().filter(
       (player: any) => game.cities.getByPlayer(player).length > 1
     ),
-    player = withCities.sort(
-      (a: any, b: any) =>
-        held(game, b, HorsesResource) - held(game, a, HorsesResource)
-    )[0],
-    rival = withCities.find((other: any) => other !== player),
+    // Whichever unit that needs horses a player can build: the Horseman itself may be out of date.
+    ridersOf = (player: any): any =>
+      game.availableCityBuildItems
+        .entries()
+        .find(
+          (Item: any) =>
+            needOf(game, Item, HorsesResource) > 0 &&
+            !(
+              game.cityBuilds.getByCity(
+                game.cities.getByPlayer(player)[0]
+              ) as any
+            )
+              .unavailable()
+              .some(({ item }: any) => item === Item)
+        ),
+    player = withCities
+      .filter((player: any) => ridersOf(player) !== undefined)
+      .sort(
+        (a: any, b: any) =>
+          held(game, b, HorsesResource) - held(game, a, HorsesResource)
+      )[0];
+
+  if (player === undefined) {
+    throw new Error('nobody here can build a unit that needs horses');
+  }
+
+  const rival = withCities.find((other: any) => other !== player),
     [city, other]: any[] = game.cities.getByPlayer(player),
     cityBuild: any = game.cityBuilds.getByCity(city),
-    // Whichever unit that needs horses this player can build: the Horseman itself may be out of date.
-    Horseman: any = game.availableCityBuildItems
-      .entries()
-      .find(
-        (Item: any) =>
-          needOf(game, Item, HorsesResource) > 0 &&
-          !cityBuild.unavailable().some(({ item }: any) => item === Item)
-      ),
+    Horseman: any = ridersOf(player),
     make = (Type: any, owner: any): any =>
       new Type(null, owner, city.tile(), game.rules),
     // A unit joins the game as it's made, so each made only to ask about is taken out again.
@@ -426,8 +451,6 @@ new Game(transport, pluginsFrom(pluginSets as never));
     receivers.get('start')!(null);
   }
 
-  const before = scenario === 'load' ? state() : null;
-
   await until(() => over || turn() >= until_);
 
   const all = ticked ? defaultGame.extension(deposits).entries() : [],
@@ -470,8 +493,9 @@ new Game(transport, pluginsFrom(pluginSets as never));
     ),
     mentionsInSave: (saved.match(/core-resource|strategic-resources/g) ?? [])
       .length,
-    before,
+    atLoad,
     history,
+    atSave,
     end: state(),
     chooseAgain,
     // Builds waiting as the game ends, by whose they are.

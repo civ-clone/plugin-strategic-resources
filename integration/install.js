@@ -4,7 +4,25 @@ const fs = require('fs');
 const path = require('path');
 
 // `SR_WITH`: other plugins' repositories to play with, comma separated, whose `packages/*` are copied in too.
-module.exports = (webRenderer) =>
+module.exports = (webRenderer) => {
+  // The engine packages a web-renderer that doesn't offer the add-on yet hasn't got, as this repository installed them.
+  ['core-resource', 'base-strategic-resources'].forEach((name) => {
+    const target = path.join(webRenderer, 'node_modules/@civ-clone', name);
+
+    if (!fs.existsSync(target)) {
+      fs.cpSync(
+        fs.realpathSync(
+          path.resolve(__dirname, '../node_modules/@civ-clone', name)
+        ),
+        target,
+        {
+          recursive: true,
+          filter: (file) => path.basename(file) !== 'node_modules',
+        }
+      );
+    }
+  });
+
   [
     path.resolve(__dirname, '..'),
     ...(process.env.SR_WITH ?? '').split(',').filter(Boolean),
@@ -26,6 +44,7 @@ module.exports = (webRenderer) =>
       });
     });
   });
+};
 
 if (require.main === module) {
   module.exports(path.resolve(process.argv[2]));
