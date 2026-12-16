@@ -5,9 +5,8 @@ import Rule from '@civ-clone/core-rule/Rule';
 /** What something needs of a resource: how much of it one uses for as long as it exists. */
 export type Need = [ResourceType: typeof Resource, amount: number];
 /** What each unit or city improvement of a type uses. Every rule's answers are added together. */
-export declare class ResourceNeed extends Rule<[IConstructor], Need[]> {}
+export declare class ResourceNeed extends Rule<[IConstructor], Need[]> {
+}
 /** Whether a player knows a resource, and so sees its deposits and can use them. One rule saying so is enough. */
-export declare class ResourceKnown extends Rule<
-  [Player, typeof Resource],
-  boolean
-> {}
+export declare class ResourceKnown extends Rule<[Player, typeof Resource], boolean> {
+}

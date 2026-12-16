@@ -3,5 +3,6 @@
  *  extending this one, and never made: what is in the world is a `Deposit` of one. Each class's name ends in
  *  `Resource`, as a terrain's special may already be called `Iron`.
  */
-export declare class Resource {}
+export declare class Resource {
+}
 export default Resource;

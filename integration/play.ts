@@ -21,6 +21,7 @@ import {
   needsOf,
   used,
 } from '@civ-clone/core-resource/holdings';
+import naturalWonderOn from '@civ-clone/core-natural-wonder/lib/naturalWonderOn';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import Strength from '@civ-clone/core-unit/Rules/Strength';
 import { mayUpgrade } from '@civ-clone/base-unit-upgrade/lib/mayUpgrade';
@@ -106,7 +107,9 @@ const [scenario, file] = process.argv.slice(2),
     }
   };
 
-let world: any = null,
+let reach: { [start: string]: any } = {},
+  onWonders = 0,
+  world: any = null,
   starts: string[] = [],
   over = false;
 
@@ -306,6 +309,32 @@ engine.on('turn:start', () => {
           .map((unit: any) => `${unit.tile().x()},${unit.tile().y()}`)
       ),
     ];
+
+    if (ticked) {
+      const all = defaultGame.extension(deposits).entries();
+
+      onWonders = all.filter(
+        (deposit) =>
+          naturalWonderOn(deposit.tile(), defaultGame.terrainFeatures) !== null
+      ).length;
+      // How far each start is from the nearest of each resource.
+      players().forEach((player: any) => {
+        const tile = defaultGame.units.getByPlayer(player)[0]?.tile();
+
+        if (tile !== undefined) {
+          reach[`${tile.x()},${tile.y()}`] = strategicResources
+            .map((ResourceType) =>
+              Math.min(
+                ...all
+                  .filter((deposit) => deposit.resource() === ResourceType)
+                  .map((deposit) => deposit.tile().distanceFrom(tile))
+              )
+            )
+            .map((distance) => Math.round(distance * 10) / 10)
+            .join(' ');
+        }
+      });
+    }
   }
 
   if (turn() !== last) {
@@ -397,6 +426,8 @@ new Game(transport, pluginsFrom(pluginSets as never));
     over,
     seconds: Math.round((Date.now() - began) / 1000),
     starts,
+    reach,
+    onWonders,
     deposits: Object.fromEntries(
       strategicResources.map(({ name }) => [
         name.replace('Resource', ''),

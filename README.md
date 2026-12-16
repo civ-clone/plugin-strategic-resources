@@ -3,13 +3,13 @@
 An add-on for civ-clone, ticked in New Game's Rules section. Some units and city improvements each use one of a
 resource for as long as they exist:
 
-| Resource | Shown by | Civilization and Civilization II | Civilization II also |
-|---|---|---|---|
-| Horses | the start | Horseman, Chariot, Knight | Crusader, Dragoon, Cavalry |
-| Iron | Iron Working | Swordman, Cannon | |
-| Coal | Steam Engine | Ironclad, Factory | |
-| Oil | Refining | Tank, Fighter, Bomber, Cruiser, Battleship, Carrier, Submarine | Destroyer, Helicopter, Stealth Fighter, Stealth Bomber, AEGIS Cruiser |
-| Uranium | Atomic Theory | Nuclear, Nuclear Plant | |
+| Resource | Shown by      | Civilization and Civilization II                               | Civilization II also                                                  |
+| -------- | ------------- | -------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Horses   | the start     | Horseman, Chariot, Knight                                      | Crusader, Dragoon, Cavalry                                            |
+| Iron     | Iron Working  | Swordman, Cannon                                               |                                                                       |
+| Coal     | Steam Engine  | Ironclad, Factory                                              |                                                                       |
+| Oil      | Refining      | Tank, Fighter, Bomber, Cruiser, Battleship, Carrier, Submarine | Destroyer, Helicopter, Stealth Fighter, Stealth Bomber, AEGIS Cruiser |
+| Uranium  | Atomic Theory | Nuclear, Nuclear Plant                                         |                                                                       |
 
 - Resources come from deposits, put in the world as it's made, each with an amount. A deposit is its tile owner's where
   the game has territory (Culture), and otherwise the player's whose city has the tile in its area. No mine or road is
@@ -22,12 +22,12 @@ resource for as long as they exist:
 
 ## Packages
 
-| Package | What it is |
-|---|---|
-| `core-resource` | Deposits, who holds them, and what uses them. It has no resources of its own. |
-| `base-strategic-resources` | The five resources, and where each is found. |
-| `strategic-resources` | The add-on: its rules, for any rule set. |
-| `strategic-resources-civ1`, `strategic-resources-civ2` | What each set's units and city improvements use. |
+| Package                                                | What it is                                                                    |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `core-resource`                                        | Deposits, who holds them, and what uses them. It has no resources of its own. |
+| `base-strategic-resources`                             | The five resources, and where each is found.                                  |
+| `strategic-resources`                                  | The add-on: its rules, for any rule set.                                      |
+| `strategic-resources-civ1`, `strategic-resources-civ2` | What each set's units and city improvements use.                              |
 
 ## Development
 

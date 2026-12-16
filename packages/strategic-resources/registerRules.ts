@@ -40,6 +40,7 @@ import { defaultGame } from '@civ-clone/core-game/defaultGame';
 import { depositSources } from '@civ-clone/base-strategic-resources/sources';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import isHuman from '@civ-clone/base-difficulty/lib/isHuman';
+import naturalWonderOn from '@civ-clone/core-natural-wonder/lib/naturalWonderOn';
 import placeDeposits from '@civ-clone/core-resource/place';
 import { waitsForResource } from './registerNeeds';
 
@@ -89,7 +90,8 @@ export const register = (game: Game): void => {
           game,
           world,
           depositSources,
-          createRng(game.rng.seed() ^ PLACEMENT)
+          createRng(game.rng.seed() ^ PLACEMENT),
+          (tile) => naturalWonderOn(tile, game.terrainFeatures) === null
         )
       )
     ),
