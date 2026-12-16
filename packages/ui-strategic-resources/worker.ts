@@ -15,7 +15,8 @@ import { deposits } from '@civ-clone/core-resource/Deposit';
 import { resourcesOf } from '@civ-clone/strategic-resources/additionalData';
 import { strategicResources } from '@civ-clone/base-strategic-resources/Resources';
 
-// The resources each player was short of when last told, so each shortage is told once, as it starts.
+// The resources each player was short of when last told, so each shortage is told once, as it starts. Not saved, so a
+//  game loaded tells of those it has again, at its first turn's start.
 const shortOf = new WeakMap<object, Set<string>>();
 
 // Strategic resources' worker part, in a game that has the add-on:
@@ -31,7 +32,8 @@ contribute('@civ-clone/ui-strategic-resources', {
     [
       'player:research-complete',
       (viewer, playerResearch: PlayerResearch, advance: Advance): Tile[] =>
-        viewer.owns(playerResearch.player())
+        // Not `owns`: whoever watches the whole map is sent what one player knows, and owns nobody.
+        viewer.knowsAs(playerResearch.player())
           ? strategicResources
               .filter((ResourceType) =>
                 mayShow(

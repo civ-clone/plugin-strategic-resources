@@ -59,6 +59,8 @@ require('./build')(webRenderer, bundle);
 
 check('the UI package imports only what the renderer’s packages export', () => {
   try {
+    // The check looks for the files the renderer generates, which a fresh checkout hasn't got.
+    execFileSync('node', ['buildTranslationList.js'], { cwd: webRenderer });
     execFileSync('npm', ['run', '--silent', 'test:packages'], {
       cwd: webRenderer,
       encoding: 'utf8',

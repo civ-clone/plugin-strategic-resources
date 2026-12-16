@@ -13,7 +13,6 @@ describe('ui-strategic-resources', () => {
     await i18next.init({
       lng: 'en',
       defaultNS: 'default',
-      keySeparator: false,
       resources: {},
     });
     // As the page loads them, once i18next is set up.

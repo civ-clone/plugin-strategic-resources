@@ -81,5 +81,5 @@ i18next.addResources('en', 'notification', {
   'StrategicResources.short.title':
     'Short of $t(StrategicResources.inSentence.{{resource}}, { "ns": "default" })',
   'StrategicResources.short.body':
-    'We have {{used, number}} in use that need $t(StrategicResources.inSentence.{{resource}}, { "ns": "default" }), and hold only {{held, number}}. Until we find more, units that need it fight at half strength.',
+    'We have {{used, number}} in use that need $t(StrategicResources.inSentence.{{resource}}, { "ns": "default" }), and hold only {{held, number}}. Until we find more, any units that need it fight at half strength.',
 });
