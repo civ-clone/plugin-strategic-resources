@@ -3,24 +3,29 @@
 const fs = require('fs');
 const path = require('path');
 
-module.exports = (webRenderer) => {
-  const packages = path.resolve(__dirname, '..', 'packages');
+// `SR_WITH`: other plugins' repositories to play with, comma separated, whose `packages/*` are copied in too.
+module.exports = (webRenderer) =>
+  [
+    path.resolve(__dirname, '..'),
+    ...(process.env.SR_WITH ?? '').split(',').filter(Boolean),
+  ].forEach((repository) => {
+    const packages = path.join(repository, 'packages');
 
-  fs.readdirSync(packages).forEach((name) => {
-    const target = path.join(webRenderer, 'node_modules', '@civ-clone', name);
+    fs.readdirSync(packages).forEach((name) => {
+      const target = path.join(webRenderer, 'node_modules/@civ-clone', name);
 
-    // A link is a release the checkout installed: the link alone is taken out, never what it points at.
-    if (fs.lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink()) {
-      fs.unlinkSync(target);
-    }
+      // A link is a release the checkout installed: the link alone is taken out, never what it points at.
+      if (fs.lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink()) {
+        fs.unlinkSync(target);
+      }
 
-    fs.cpSync(path.join(packages, name), target, {
-      recursive: true,
-      filter: (file) =>
-        !['tests', 'node_modules'].includes(path.basename(file)),
+      fs.cpSync(path.join(packages, name), target, {
+        recursive: true,
+        filter: (file) =>
+          !['tests', 'node_modules'].includes(path.basename(file)),
+      });
     });
   });
-};
 
 if (require.main === module) {
   module.exports(path.resolve(process.argv[2]));

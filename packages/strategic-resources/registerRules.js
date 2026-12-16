@@ -24,7 +24,6 @@ const defaultGame_1 = require("@civ-clone/core-game/defaultGame");
 const sources_1 = require("@civ-clone/base-strategic-resources/sources");
 const isBarbarian_1 = __importDefault(require("@civ-clone/base-civilization-barbarian/isBarbarian"));
 const isHuman_1 = __importDefault(require("@civ-clone/base-difficulty/lib/isHuman"));
-const naturalWonderOn_1 = __importDefault(require("@civ-clone/core-natural-wonder/lib/naturalWonderOn"));
 const place_1 = __importDefault(require("@civ-clone/core-resource/place"));
 const registerNeeds_1 = require("./registerNeeds");
 /** The advance that shows each resource's deposits: `null` for one seen from the start. */
@@ -54,7 +53,7 @@ const register = (game) => {
     game.rules.register(
     // With random numbers of their own, from the game's seed: the same game has the same deposits, and its starts and
     //  everything after are as they'd be without them.
-    new Built_1.default('strategic-resources:world/built/place-deposits', new Low_1.default(), new Effect_1.default((world) => (0, place_1.default)(game, world, sources_1.depositSources, (0, Rng_1.createRng)(game.rng.seed() ^ PLACEMENT), (tile) => (0, naturalWonderOn_1.default)(tile, game.terrainFeatures) === null))), new Rules_1.ResourceKnown('strategic-resources:resource/known/shown-by', new Effect_1.default((player, ResourceType) => exports.shownBy.some(([Shown, AdvanceType]) => Shown === ResourceType &&
+    new Built_1.default('strategic-resources:world/built/place-deposits', new Low_1.default(), new Effect_1.default((world) => (0, place_1.default)(game, world, sources_1.depositSources, (0, Rng_1.createRng)(game.rng.seed() ^ PLACEMENT)))), new Rules_1.ResourceKnown('strategic-resources:resource/known/shown-by', new Effect_1.default((player, ResourceType) => exports.shownBy.some(([Shown, AdvanceType]) => Shown === ResourceType &&
         (AdvanceType === null ||
             game.playerResearch.getByPlayer(player).completed(AdvanceType))))), new Hold_1.default(exports.WAITING_FOR_RESOURCE, new Criterion_1.default((cityBuild, Item) => (0, registerNeeds_1.waitsForResource)(game, cityBuild, Item))), 
     // Nobody is there to choose again for a computer player's city, or one on Auto: it keeps its shields and builds

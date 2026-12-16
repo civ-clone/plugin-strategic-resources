@@ -136,6 +136,9 @@ for (const method of ['actionFailed', 'actionLimitReached']) {
   };
 }
 
+// Each time a waiting build was given up for something else, and the shields that were left to it.
+const chooseAgain: { [what: string]: number } = {};
+
 const turn = (): number => defaultGame.turn.value(),
   players = (): any[] =>
     defaultGame.players.entries().filter((player: any) => !isBarbarian(player)),
@@ -300,7 +303,31 @@ const rules = (): any => {
 
 let last = -1;
 
+const watchChoosingAgain = (): void => {
+  const rule: any = defaultGame.rules.getById(
+      'strategic-resources:city/building-held/choose-again'
+    ),
+    process = rule?.process;
+
+  if (rule && !rule.watched) {
+    rule.watched = true;
+    rule.process = function (cityBuild: any, Item: any, ...rest: any[]) {
+      const before = cityBuild.progress().value(),
+        result = process.call(this, cityBuild, Item, ...rest),
+        what = `${Item.name}: ${
+          cityBuild.progress().value() === before ? 'kept' : 'LOST'
+        } its shields`;
+
+      chooseAgain[what] = (chooseAgain[what] ?? 0) + 1;
+
+      return result;
+    };
+  }
+};
+
 engine.on('turn:start', () => {
+  watchChoosingAgain();
+
   if (starts.length === 0) {
     starts = [
       ...new Set(
@@ -446,6 +473,21 @@ new Game(transport, pluginsFrom(pluginSets as never));
     before,
     history,
     end: state(),
+    chooseAgain,
+    // Builds waiting as the game ends, by whose they are.
+    waiting: defaultGame.cityBuilds
+      .entries()
+      .filter(
+        (cityBuild: any) =>
+          cityBuild
+            .held()
+            .includes('strategic-resources:city/hold/waiting-for-resource') &&
+          cityBuild.remaining() <= 0
+      )
+      .map((cityBuild: any) => [
+        players().indexOf(cityBuild.city().player()),
+        cityBuild.building()?.item()?.name,
+      ]),
     aiFailures,
     errors: sent
       .filter(

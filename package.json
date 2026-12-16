@@ -42,7 +42,6 @@
     "@civ-clone/core-city-build": "^0.1.28",
     "@civ-clone/core-data-object": "^0.1.20",
     "@civ-clone/core-game": "^0.1.20",
-    "@civ-clone/core-natural-wonder": "^0.1.0",
     "@civ-clone/core-player": "^0.1.10",
     "@civ-clone/core-random": "^0.1.2",
     "@civ-clone/core-registry": "^0.1.6",

@@ -2,7 +2,6 @@ import Game from '@civ-clone/core-game/Game';
 import Resource from './Resource';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import TerrainFeature from '@civ-clone/core-terrain-feature/TerrainFeature';
-import Tile from '@civ-clone/core-world/Tile';
 import World from '@civ-clone/core-world/World';
 /** Where a resource is found, and how much of it. */
 export interface DepositSource {
@@ -18,8 +17,8 @@ export interface DepositSource {
 }
 /**
  * Puts deposits in `world`, each source in turn: first where a special is that resource, then on any tile that suits
- *  and has no special of its own, until nowhere is left `spacing` from the rest. So wherever a player starts, what suits
- *  the land round them is within reach. `accepts` can keep them off a tile.
+ *  and has no special of its own (nor a natural wonder, which is one too), until nowhere is left `spacing` from the rest. So wherever a player starts, what suits
+ *  the land round them is within reach.
  */
-export declare const placeDeposits: (game: Game, world: World, sources: DepositSource[], random: () => number, accepts?: (tile: Tile) => boolean) => void;
+export declare const placeDeposits: (game: Game, world: World, sources: DepositSource[], random: () => number) => void;
 export default placeDeposits;

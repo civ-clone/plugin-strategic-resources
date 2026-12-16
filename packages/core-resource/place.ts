@@ -34,20 +34,17 @@ const shuffled = <T>(items: T[], random: () => number): T[] => {
 
 /**
  * Puts deposits in `world`, each source in turn: first where a special is that resource, then on any tile that suits
- *  and has no special of its own, until nowhere is left `spacing` from the rest. So wherever a player starts, what suits
- *  the land round them is within reach. `accepts` can keep them off a tile.
+ *  and has no special of its own (nor a natural wonder, which is one too), until nowhere is left `spacing` from the rest. So wherever a player starts, what suits
+ *  the land round them is within reach.
  */
 export const placeDeposits = (
   game: Game,
   world: World,
   sources: DepositSource[],
-  random: () => number,
-  accepts: (tile: Tile) => boolean = () => true
+  random: () => number
 ): void => {
   const registry = game.extension(deposits),
-    tiles = world
-      .entries()
-      .filter((tile: Tile): boolean => tile.isLand() && accepts(tile));
+    tiles = world.entries().filter((tile: Tile): boolean => tile.isLand());
 
   sources.forEach(({ resource, terrains, features, spacing, amount }): void => {
     const placed: Tile[] = [],
