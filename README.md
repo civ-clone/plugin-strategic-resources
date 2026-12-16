@@ -21,13 +21,16 @@ resource for as long as they exist:
 - A player using more than they hold is short: every unit of theirs that uses that resource fights at half strength.
   City improvements go on working. Barbarians need nothing.
 - A unit can't be upgraded to one whose resource isn't free.
+- You're told only of deposits of what you know: each is marked on the map, and its tile's tooltip says how much it has.
+  The top bar says how much of each resource you have free, and you're told when you become short of one.
 
 ## Packages
 
-| Package                                                | What it is                                       |
-| ------------------------------------------------------ | ------------------------------------------------ |
-| `strategic-resources`                                  | The add-on: its rules, for any rule set.         |
-| `strategic-resources-civ1`, `strategic-resources-civ2` | What each set's units and city improvements use. |
+| Package                                                | What it is                                                                          |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `strategic-resources`                                  | The add-on: its rules, for any rule set.                                            |
+| `strategic-resources-civ1`, `strategic-resources-civ2` | What each set's units and city improvements use.                                    |
+| `ui-strategic-resources`                               | What the renderer shows of it: deposits on the map, what you have, the Civilopedia. |
 
 The deposits themselves, who holds them and what uses them are
 [`core-resource`](https://github.com/civ-clone/core-resource), and the five resources and where each is found are

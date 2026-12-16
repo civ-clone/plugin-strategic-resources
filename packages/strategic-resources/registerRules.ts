@@ -1,19 +1,10 @@
 import { Attack, Defence } from '@civ-clone/core-unit/Yields';
 import {
-  CoalResource,
-  HorsesResource,
-  IronResource,
-  OilResource,
-  UraniumResource,
-} from '@civ-clone/base-strategic-resources/Resources';
-import {
   free,
   isShort,
   needOf,
   needsOf,
 } from '@civ-clone/core-resource/holdings';
-import Advance from '@civ-clone/core-science/Advance';
-import AtomicTheory from '@civ-clone/base-science-advance-atomictheory/AtomicTheory';
 import { IBuildable as Buildable } from '@civ-clone/core-city-build/Buildable';
 import BuildingHeld from '@civ-clone/core-city-build/Rules/BuildingHeld';
 import CityBuild from '@civ-clone/core-city-build/CityBuild';
@@ -22,13 +13,10 @@ import Effect from '@civ-clone/core-rule/Effect';
 import Game from '@civ-clone/core-game/Game';
 import Hold from '@civ-clone/core-city-build/Rules/Hold';
 import { IConstructor } from '@civ-clone/core-registry/Registry';
-import IronWorking from '@civ-clone/base-science-advance-ironworking/IronWorking';
 import Low from '@civ-clone/core-rule/Priorities/Low';
 import Player from '@civ-clone/core-player/Player';
-import Refining from '@civ-clone/base-science-advance-refining/Refining';
 import Resource from '@civ-clone/core-resource/Resource';
 import { ResourceKnown } from '@civ-clone/core-resource/Rules';
-import SteamEngine from '@civ-clone/base-science-advance-steamengine/SteamEngine';
 import Strength from '@civ-clone/core-unit/Rules/Strength';
 import Unit from '@civ-clone/core-unit/Unit';
 import UpgradeAllowed from '@civ-clone/base-unit-upgrade/lib/Rules/UpgradeAllowed';
@@ -41,16 +29,9 @@ import { depositSources } from '@civ-clone/base-strategic-resources/sources';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import isHuman from '@civ-clone/base-difficulty/lib/isHuman';
 import placeDeposits from '@civ-clone/core-resource/place';
+import resourceAdditionalData from './additionalData';
+import { shownBy } from './shownBy';
 import { waitsForResource } from './registerNeeds';
-
-/** The advance that shows each resource's deposits: `null` for one seen from the start. */
-export const shownBy: [typeof Resource, typeof Advance | null][] = [
-  [HorsesResource, null],
-  [IronResource, IronWorking],
-  [CoalResource, SteamEngine],
-  [OilResource, Refining],
-  [UraniumResource, AtomicTheory],
-];
 
 /** What's left of a unit's strength while its player is short of what it needs. */
 export const SHORT_STRENGTH = 1 / 2;
@@ -77,6 +58,9 @@ export const register = (game: Game): void => {
       );
     }
   };
+
+  // What a player is sent of it.
+  game.additionalData.register(...resourceAdditionalData(game));
 
   game.rules.register(
     // With random numbers of their own, from the game's seed: the same game has the same deposits, and its starts and

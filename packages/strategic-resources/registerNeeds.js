@@ -11,6 +11,7 @@ const holdings_1 = require("@civ-clone/core-resource/holdings");
 const Advance_1 = __importDefault(require("@civ-clone/core-science/Advance"));
 const Criterion_1 = __importDefault(require("@civ-clone/core-rule/Criterion"));
 const Effect_1 = __importDefault(require("@civ-clone/core-rule/Effect"));
+const needs_1 = require("./needs");
 const isBarbarian_1 = __importDefault(require("@civ-clone/base-civilization-barbarian/isBarbarian"));
 const isAdvance = (target) => typeof target === 'function' && target.prototype instanceof Advance_1.default;
 /** Whether `player` has every advance `Item` requires. */
@@ -35,9 +36,7 @@ const registerNeeds = (game, owner, rows) => {
         id: `${owner}:city/build/needs-resource/${Item.name}`,
         subject: Item,
         relation: 'requires',
-        targets: [
-            new Requirement_1.Condition(`strategic-resources:free/${ResourceType.name}`),
-        ],
+        targets: [new Requirement_1.Condition((0, needs_1.conditionFor)(ResourceType))],
     })));
 };
 exports.registerNeeds = registerNeeds;

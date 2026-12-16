@@ -3,19 +3,14 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.register = exports.WAITING_FOR_RESOURCE = exports.SHORT_STRENGTH = exports.shownBy = void 0;
-const Resources_1 = require("@civ-clone/base-strategic-resources/Resources");
+exports.register = exports.WAITING_FOR_RESOURCE = exports.SHORT_STRENGTH = void 0;
 const holdings_1 = require("@civ-clone/core-resource/holdings");
-const AtomicTheory_1 = __importDefault(require("@civ-clone/base-science-advance-atomictheory/AtomicTheory"));
 const BuildingHeld_1 = __importDefault(require("@civ-clone/core-city-build/Rules/BuildingHeld"));
 const Criterion_1 = __importDefault(require("@civ-clone/core-rule/Criterion"));
 const Effect_1 = __importDefault(require("@civ-clone/core-rule/Effect"));
 const Hold_1 = __importDefault(require("@civ-clone/core-city-build/Rules/Hold"));
-const IronWorking_1 = __importDefault(require("@civ-clone/base-science-advance-ironworking/IronWorking"));
 const Low_1 = __importDefault(require("@civ-clone/core-rule/Priorities/Low"));
-const Refining_1 = __importDefault(require("@civ-clone/base-science-advance-refining/Refining"));
 const Rules_1 = require("@civ-clone/core-resource/Rules");
-const SteamEngine_1 = __importDefault(require("@civ-clone/base-science-advance-steamengine/SteamEngine"));
 const Strength_1 = __importDefault(require("@civ-clone/core-unit/Rules/Strength"));
 const UpgradeAllowed_1 = __importDefault(require("@civ-clone/base-unit-upgrade/lib/Rules/UpgradeAllowed"));
 const Built_1 = __importDefault(require("@civ-clone/core-world/Rules/Built"));
@@ -25,15 +20,9 @@ const sources_1 = require("@civ-clone/base-strategic-resources/sources");
 const isBarbarian_1 = __importDefault(require("@civ-clone/base-civilization-barbarian/isBarbarian"));
 const isHuman_1 = __importDefault(require("@civ-clone/base-difficulty/lib/isHuman"));
 const place_1 = __importDefault(require("@civ-clone/core-resource/place"));
+const additionalData_1 = __importDefault(require("./additionalData"));
+const shownBy_1 = require("./shownBy");
 const registerNeeds_1 = require("./registerNeeds");
-/** The advance that shows each resource's deposits: `null` for one seen from the start. */
-exports.shownBy = [
-    [Resources_1.HorsesResource, null],
-    [Resources_1.IronResource, IronWorking_1.default],
-    [Resources_1.CoalResource, SteamEngine_1.default],
-    [Resources_1.OilResource, Refining_1.default],
-    [Resources_1.UraniumResource, AtomicTheory_1.default],
-];
 /** What's left of a unit's strength while its player is short of what it needs. */
 exports.SHORT_STRENGTH = 1 / 2;
 // Sets the deposits' own random numbers apart from any other use of the game's seed.
@@ -50,10 +39,12 @@ const register = (game) => {
             strength.subtract(strength.value() * (1 - exports.SHORT_STRENGTH), 'ResourceShortage');
         }
     };
+    // What a player is sent of it.
+    game.additionalData.register(...(0, additionalData_1.default)(game));
     game.rules.register(
     // With random numbers of their own, from the game's seed: the same game has the same deposits, and its starts and
     //  everything after are as they'd be without them.
-    new Built_1.default('strategic-resources:world/built/place-deposits', new Low_1.default(), new Effect_1.default((world) => (0, place_1.default)(game, world, sources_1.depositSources, (0, Rng_1.createRng)(game.rng.seed() ^ PLACEMENT)))), new Rules_1.ResourceKnown('strategic-resources:resource/known/shown-by', new Effect_1.default((player, ResourceType) => exports.shownBy.some(([Shown, AdvanceType]) => Shown === ResourceType &&
+    new Built_1.default('strategic-resources:world/built/place-deposits', new Low_1.default(), new Effect_1.default((world) => (0, place_1.default)(game, world, sources_1.depositSources, (0, Rng_1.createRng)(game.rng.seed() ^ PLACEMENT)))), new Rules_1.ResourceKnown('strategic-resources:resource/known/shown-by', new Effect_1.default((player, ResourceType) => shownBy_1.shownBy.some(([Shown, AdvanceType]) => Shown === ResourceType &&
         (AdvanceType === null ||
             game.playerResearch.getByPlayer(player).completed(AdvanceType))))), new Hold_1.default(exports.WAITING_FOR_RESOURCE, new Criterion_1.default((cityBuild, Item) => (0, registerNeeds_1.waitsForResource)(game, cityBuild, Item))), 
     // Nobody is there to choose again for a computer player's city, or one on Auto: it keeps its shields and builds

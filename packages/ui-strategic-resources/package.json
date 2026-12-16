@@ -1,0 +1,42 @@
+{
+  "name": "@civ-clone/ui-strategic-resources",
+  "version": "0.1.0",
+  "description": "What civ-clone's renderer shows of Strategic resources: each deposit the player knows of, on both maps and in a tile's tooltip, what they have of each resource along the top bar, a notice when they run short, and the Civilopedia's pages.",
+  "repository": "git@github.com:civ-clone/plugin-strategic-resources.git",
+  "author": "dom111 <dom111@users.noreply.github.com>",
+  "license": "MIT",
+  "keywords": [
+    "typescript",
+    "civilization",
+    "civ-clone-plugin"
+  ],
+  "civ-clone": {
+    "when": [
+      "@civ-clone/strategic-resources"
+    ],
+    "ui": {
+      "page": "./page.ts",
+      "worker": "./worker.ts",
+      "translations": "./translations"
+    }
+  },
+  "peerDependencies": {
+    "@civ-clone/base-strategic-resources": "^0.1.0",
+    "@civ-clone/core-game": "^0.1.20",
+    "@civ-clone/core-player": "^0.1.10",
+    "@civ-clone/core-resource": "^0.1.0",
+    "@civ-clone/core-science": "^0.1.11",
+    "@civ-clone/core-world": "^0.1.27",
+    "@civ-clone/strategic-resources": "^0.1.0",
+    "@civ-clone/ui-assets": "*",
+    "@civ-clone/ui-client": "*",
+    "@civ-clone/ui-component-stat-pill": "*",
+    "@civ-clone/ui-component-tooltip": "*",
+    "@civ-clone/ui-hud": "*",
+    "@civ-clone/ui-platform": "*",
+    "@civ-clone/ui-protocol": "*",
+    "@civ-clone/ui-reports": "*",
+    "@civ-clone/ui-worker-client": "*",
+    "i18next": "*"
+  }
+}

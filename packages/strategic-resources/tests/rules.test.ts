@@ -5,6 +5,7 @@ import {
   HorsesResource,
   IronResource,
 } from '@civ-clone/base-strategic-resources/Resources';
+import { mayShow, neededBy } from '../needs';
 import registerNeeds from '../registerNeeds';
 import { register, WAITING_FOR_RESOURCE } from '../registerRules';
 import AIClient from '@civ-clone/core-ai-client/AIClient';
@@ -14,10 +15,14 @@ import BuildingHeld from '@civ-clone/core-city-build/Rules/BuildingHeld';
 import Game from '@civ-clone/core-game/Game';
 import Hold from '@civ-clone/core-city-build/Rules/Hold';
 import IronWorking from '@civ-clone/base-science-advance-ironworking/IronWorking';
+import Refining from '@civ-clone/base-science-advance-refining/Refining';
 import { Requirement } from '@civ-clone/core-requirement/Requirement';
+import SteamEngine from '@civ-clone/base-science-advance-steamengine/SteamEngine';
 import Strength from '@civ-clone/core-unit/Rules/Strength';
 import Unit from '@civ-clone/core-unit/Unit';
 import { knows } from '@civ-clone/core-resource/holdings';
+import Player from '@civ-clone/core-player/Player';
+import PlayerTile from '@civ-clone/core-player-world/PlayerTile';
 import { mayUpgrade } from '@civ-clone/base-unit-upgrade/lib/mayUpgrade';
 
 class Rider extends Unit {}
@@ -235,5 +240,75 @@ describe("the add-on's rules", () => {
     assert.strictEqual(knows(game, player, IronResource), false);
     known.add(IronWorking);
     assert.strictEqual(knows(game, player, IronResource), true);
+  });
+
+  it('say what needs a resource, and which advances may show it', () => {
+    const { game } = setUp();
+
+    game.requirements.register(
+      new Requirement({
+        id: 'test:needs-advance/Smith',
+        subject: Smith as any,
+        relation: 'requires',
+        targets: [Refining],
+      })
+    );
+    assert.deepStrictEqual(neededBy(game, HorsesResource), [Rider, HeavyRider]);
+    assert.deepStrictEqual(neededBy(game, IronResource), [Smith]);
+    assert.deepStrictEqual(
+      [IronWorking, Refining, SteamEngine].map((AdvanceType) =>
+        mayShow(game, AdvanceType, IronResource)
+      ),
+      [true, true, false]
+    );
+  });
+
+  it('tell each player only of the deposits and resources they know', () => {
+    const { game, known, own, player, rival } = setUp(3),
+      iron: any = { x: () => 5, y: () => 5, distanceFrom: () => 4 },
+      told = (of: any, key: string, value: any) =>
+        game.additionalData
+          .getByType(of)
+          .find((data) => data.key() === key)!
+          .data(value),
+      depositAt = (tile: any, owner: any = player) =>
+        told(PlayerTile, 'deposit', { tile: () => tile, player: () => owner }),
+      [horses] = game.extension(deposits).entries();
+
+    // Iron needs its advance, and nothing without one needs it.
+    game.requirements.register(
+      new Requirement({
+        id: 'test:needs-advance/Smith',
+        subject: Smith as any,
+        relation: 'requires',
+        targets: [IronWorking],
+      })
+    );
+    game.extension(deposits).register(new Deposit(iron, IronResource, 2));
+
+    assert.deepStrictEqual(depositAt(horses.tile()), {
+      resource: 'HorsesResource',
+      amount: 3,
+    });
+    assert.strictEqual(depositAt(iron), null);
+    assert.strictEqual(depositAt({}), null);
+
+    own(Rider);
+    assert.deepStrictEqual(told(Player, 'resources', player), {
+      HorsesResource: { held: 3, used: 1 },
+    });
+    assert.deepStrictEqual(told(Player, 'resources', rival), {
+      HorsesResource: { held: 0, used: 0 },
+    });
+
+    known.add(IronWorking);
+    assert.deepStrictEqual(depositAt(iron), {
+      resource: 'IronResource',
+      amount: 2,
+    });
+    assert.deepStrictEqual(Object.keys(told(Player, 'resources', player)), [
+      'HorsesResource',
+      'IronResource',
+    ]);
   });
 });
