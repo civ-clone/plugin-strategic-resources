@@ -1,0 +1,28 @@
+{
+  "name": "@civ-clone/strategic-resources-civ2",
+  "version": "0.1.0",
+  "description": "What Civilization II’s units and city improvements use, in a civ-clone game with Strategic resources. Part of any game that has both, and of no other.",
+  "main": "index.js",
+  "repository": "git@github.com:civ-clone/plugin-strategic-resources.git",
+  "author": "dom111 <dom111@users.noreply.github.com>",
+  "license": "MIT",
+  "keywords": [
+    "typescript",
+    "civilization",
+    "civ-clone-plugin"
+  ],
+  "civ-clone": {
+    "when": [
+      "@civ-clone/strategic-resources",
+      "@civ-clone/civ2-unit"
+    ]
+  },
+  "peerDependencies": {
+    "@civ-clone/base-city-improvement-factory": "^0.1.0",
+    "@civ-clone/base-city-improvement-nuclearplant": "^0.1.0",
+    "@civ-clone/base-strategic-resources": "^0.1.0",
+    "@civ-clone/civ2-unit": "*",
+    "@civ-clone/core-game": "^0.1.20",
+    "@civ-clone/strategic-resources": "^0.1.0"
+  }
+}

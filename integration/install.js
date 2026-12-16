@@ -1,0 +1,27 @@
+// Copies `packages/*` into a web-renderer checkout's `node_modules/@civ-clone`, as real directories, so that their
+//  imports resolve from the checkout and the game has one copy of each engine package.
+const fs = require('fs');
+const path = require('path');
+
+module.exports = (webRenderer) => {
+  const packages = path.resolve(__dirname, '..', 'packages');
+
+  fs.readdirSync(packages).forEach((name) => {
+    const target = path.join(webRenderer, 'node_modules', '@civ-clone', name);
+
+    // A link is a release the checkout installed: the link alone is taken out, never what it points at.
+    if (fs.lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink()) {
+      fs.unlinkSync(target);
+    }
+
+    fs.cpSync(path.join(packages, name), target, {
+      recursive: true,
+      filter: (file) =>
+        !['tests', 'node_modules'].includes(path.basename(file)),
+    });
+  });
+};
+
+if (require.main === module) {
+  module.exports(path.resolve(process.argv[2]));
+}
