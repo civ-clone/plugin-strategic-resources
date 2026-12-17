@@ -1,6 +1,9 @@
+/// <reference path="./images.d.ts" />
 import {
   SIZE,
   VERSION,
+  depositSpecials,
+  depositSprite,
   drawIcon,
   drawResource,
   pictures,
@@ -16,6 +19,16 @@ import { pluginArt } from '@civ-clone/ui-assets/lib/pluginArt';
 import { squareTooltipRows } from '@civ-clone/ui-hud/components/Map/squareTooltipRows';
 import statPill from '@civ-clone/ui-component-stat-pill/StatPill';
 import { t } from 'i18next';
+import civ1Coal from './art/civ1/coal.png';
+import civ1Horses from './art/civ1/horses.png';
+import civ1Iron from './art/civ1/iron.png';
+import civ1Oil from './art/civ1/oil.png';
+import civ1Uranium from './art/civ1/uranium.png';
+import civ2Coal from './art/civ2/coal.png';
+import civ2Horses from './art/civ2/horses.png';
+import civ2Iron from './art/civ2/iron.png';
+import civ2Oil from './art/civ2/oil.png';
+import civ2Uranium from './art/civ2/uranium.png';
 import { tileMarks } from '@civ-clone/ui-client/lib/tileMarks';
 import tooltip from '@civ-clone/ui-component-tooltip/Tooltip';
 
@@ -29,13 +42,37 @@ export const resourceName = (resource: string): string =>
 // The packs whose art the icons are drawn for: every one, as they're drawn in code.
 const packs = ['civ1-pixelart', 'hex-pixelart', 'iso-pixelart', 'civ1'];
 
-// How a deposit of each is marked on the map: one look a resource, so the 3D map draws each once.
+// A deposit's picture over its whole tile in Civilization's and Civilization II's imported sets, as their specials are,
+//  drawn to lie among the player's own (`tools/drawCiv1.js`, `tools/drawCiv2.js`).
+const art: { [pack: string]: { [resource: string]: string } } = {
+  civ1: {
+    CoalResource: civ1Coal,
+    HorsesResource: civ1Horses,
+    IronResource: civ1Iron,
+    OilResource: civ1Oil,
+    UraniumResource: civ1Uranium,
+  },
+  civ2: {
+    CoalResource: civ2Coal,
+    HorsesResource: civ2Horses,
+    IronResource: civ2Iron,
+    OilResource: civ2Oil,
+    UraniumResource: civ2Uranium,
+  },
+};
+
+// How a deposit of each is marked on the map: one look a resource, so the 3D map draws each once. A badge, or in a set
+//  with its picture (`art`), that.
 const looks: { [resource: string]: TileMarkLook } = Object.fromEntries(
   resources.map((resource) => [
     resource,
     {
       id: `${spriteOf(resource)}-${VERSION}`,
       draw: (context) => drawResource(context, resource),
+      sprite: {
+        name: depositSprite(resource),
+        insteadOf: depositSpecials[resource] ?? [],
+      },
     },
   ])
 );
@@ -102,8 +139,8 @@ export const resourcePill = (
 
 /**
  * Strategic resources' page part, in a game that has the add-on:
- *  - a deposit the player knows of is marked on both maps with its resource's badge, in the tile's lower left, and
- *    named in the tile's tooltip with how much it has ("Iron: 3");
+ *  - a deposit the player knows of is marked on both maps with its resource's badge, in the tile's lower left, or with
+ *    its picture over the tile on the 2D map in Civilization's and Civilization II's imported sets, and named in the tile's tooltip with how much it has ("Iron: 3");
  *  - the top bar shows what they have of each resource, after the treasury;
  *  - each resource has a page in the Civilopedia, and its icon, drawn in code, in every pack.
  * A player is sent no deposit of a resource they don't know, so there's none here to hide.
@@ -156,4 +193,16 @@ export default (scope: GameScope): void => {
       ])
     ),
   });
+
+  Object.entries(art).forEach(([pack, pictures]) =>
+    scope.register(pluginArt, `strategic-resources-${pack}`, {
+      packs: [pack],
+      sprites: Object.fromEntries(
+        Object.entries(pictures).map(([resource, picture]) => [
+          depositSprite(resource),
+          picture,
+        ])
+      ),
+    })
+  );
 };

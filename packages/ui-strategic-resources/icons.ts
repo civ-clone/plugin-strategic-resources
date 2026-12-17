@@ -152,3 +152,15 @@ export const drawIcon = (resource: string): HTMLCanvasElement => {
 
   return canvas;
 };
+
+/** The name of a deposit's picture over its whole tile, in the sets that have one (`page.ts`), by its resource's class name. */
+export const depositSprite = (resource: string): string =>
+  `terrain/deposit${resource.replace(/Resource$/, '').toLowerCase()}`;
+
+/** The specials a resource's deposit can lie on, whose own picture it's drawn in place of, by their class names. */
+export const depositSpecials: { [resource: string]: readonly string[] } = {
+  CoalResource: ['Coal'],
+  HorsesResource: ['Horse'],
+  IronResource: ['Iron'],
+  OilResource: ['Oil'],
+};
