@@ -6,16 +6,16 @@ import Player from '@civ-clone/core-player/Player';
  *  it supplies nothing without, whether or not that's there.
  */
 export type DepositData = {
-  resource: string;
-  amount: number;
-  needs: string | null;
+    resource: string;
+    amount: number;
+    needs: string | null;
 };
 /** What a player has of each resource they know, by its class name: what their deposits hold, and what's in use. */
 export type ResourcesData = {
-  [resource: string]: {
-    held: number;
-    used: number;
-  };
+    [resource: string]: {
+        held: number;
+        used: number;
+    };
 };
 /** What a player has of each resource they know, in the order the resources come into use. */
 export declare const resourcesOf: (game: Game, player: Player) => ResourcesData;

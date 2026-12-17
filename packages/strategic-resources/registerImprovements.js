@@ -193,7 +193,9 @@ const registerImprovements = (game) => {
     jobTurns('BuildMine', BuildMine_1.default, exports.MINE_TURNS, new Criterion_1.default((unit) => !minedByTheSet(unit.tile().terrain()))), 
     // One takes the place of another, as a set's mine and irrigation do.
     new Built_1.default('strategic-resources:tile-improvement/built/replace', new Priorities_1.Low(), new Criterion_1.default((tile, improvement) => isOneOf(improvement, exclusive)), new Effect_1.default((tile, improvement) => takeOffAll(tile, (other) => other.constructor !== improvement.constructor &&
-        isOneOf(other, isOneOf(improvement, ours) ? exclusive : ours)))), new Created_1.default('strategic-resources:city/created/take-off-improvements', new Effect_1.default((city) => takeOffAll(city.tile(), (improvement) => isOneOf(improvement, ours)))), new Pillageable_1.default('strategic-resources:tile-improvement/pillageable', new Criterion_1.default((improvement) => isOneOf(improvement, ours)), new Effect_1.default(() => true)), 
+        isOneOf(other, isOneOf(improvement, ours) ? exclusive : ours)))), 
+    // A city founded on the tile while a worker was part way through one: it has no use for it.
+    new Built_1.default('strategic-resources:tile-improvement/built/under-a-city', new Priorities_1.Low(), new Criterion_1.default((tile, improvement) => isOneOf(improvement, ours) && game.cities.getByTile(tile) !== null), new Effect_1.default((tile, improvement) => takeOff(tile, improvement))), new Created_1.default('strategic-resources:city/created/take-off-improvements', new Effect_1.default((city) => takeOffAll(city.tile(), (improvement) => isOneOf(improvement, ours)))), new Pillageable_1.default('strategic-resources:tile-improvement/pillageable', new Criterion_1.default((improvement) => isOneOf(improvement, ours)), new Effect_1.default(() => true)), 
     // Before the roads, as a mine goes before them.
     new PillageTarget_1.default('strategic-resources:unit/pillage-target', new Priorities_1.High(), new Criterion_1.default((unit, tile, candidates) => candidates.some((improvement) => isOneOf(improvement, ours))), new Effect_1.default((unit, tile, candidates) => candidates.find((improvement) => isOneOf(improvement, ours)))), new Yield_1.default('strategic-resources:tile/yield/deposit', new Criterion_1.default((tile, player) => (0, sites_1.knownDeposit)(game, tile, player) !== null), new Effect_1.default((tile, player) => new Production_1.default(exports.DEPOSIT_PRODUCTION, (0, sites_1.knownDeposit)(game, tile, player).resource().name))), adds('camp', improvements_1.Camp, Food_1.default, exports.CAMP_FOOD), adds('oil-well', improvements_1.OilWell, Production_1.default, exports.OIL_WELL_PRODUCTION), adds('mine', Mine_1.default, Production_1.default, exports.MINE_PRODUCTION, new Criterion_1.default((tile) => !minedByTheSet(tile.terrain()))), 
     // What a player has just learnt of changes what its tiles yield to them.
@@ -207,9 +209,18 @@ const registerImprovements = (game) => {
         game.cities.getByTile(tile) === null &&
         (0, sites_1.maySite)(game, tile, Improvement, player))
         .flatMap(([Improvement, improvement, action, turns]) => {
-        const deposit = (0, sites_1.knownDeposit)(game, tile, player), supplies = deposit !== null &&
-            (0, sites_1.neededFor)(deposit.resource()) === Improvement &&
-            (0, holdings_1.holderOfDeposit)(game, deposit) === player;
+        const deposit = (0, sites_1.knownDeposit)(game, tile, player), holder = deposit !== null &&
+            (0, sites_1.neededFor)(deposit.resource()) === Improvement
+            ? (0, holdings_1.holderOfDeposit)(game, deposit)
+            : null, supplies = holder === player;
+        // Not what would supply somebody else; nor, where it supplies nobody, what would take away something built.
+        if (!supplies &&
+            (holder !== null ||
+                game.tileImprovements
+                    .getByTile(tile)
+                    .some((built) => isOneOf(built, exclusive)))) {
+            return [];
+        }
         return [
             {
                 improvement,
@@ -234,7 +245,13 @@ const registerImprovements = (game) => {
         if ((0, TerrainWorkSite_1.isRouteJob)(job) || job === 'cleanPollution') {
             return true;
         }
-        const deposit = (0, sites_1.knownDeposit)(game, tile, player), Wanted = deposit === null
+        const deposit = (0, sites_1.knownDeposit)(game, tile, player), holder = deposit === null ? null : (0, holdings_1.holderOfDeposit)(game, deposit);
+        // One that's somebody else's isn't worked for them, but the tile can be used otherwise.
+        if (deposit !== null && holder !== null && holder !== player) {
+            return !jobs.some(([Improvement, improvement]) => Improvement === (0, sites_1.neededFor)(deposit.resource()) &&
+                improvement === job);
+        }
+        const Wanted = deposit === null
             ? (_a = ours.find((Improvement) => (0, sites_1.hasImprovement)(game, tile, Improvement))) !== null && _a !== void 0 ? _a : null
             : (0, sites_1.neededFor)(deposit.resource());
         return (Wanted === null ||

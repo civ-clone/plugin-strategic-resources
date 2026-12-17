@@ -13,8 +13,9 @@ resource for as long as they exist:
 
 - A resource is also shown by any advance that allows something needing it, such as Steel in Civilization, which allows
   the Battleship.
-- Until it's shown, a resource is hidden, its tile as it'd be without one. The sets' own Horse, Coal, Oil and Iron are
-  deposits in a game with the add-on, so they're hidden too.
+- Until it's shown, a resource is hidden, its tile as it'd be without one. In a game with the add-on the sets' own
+  Horse, Coal, Oil and Iron make way for deposits: each becomes one, but for those too near another, which are plain
+  land.
 - Resources come from deposits, put in the world as it's made, each with an amount. A deposit is its tile owner's where
   the game has territory (Culture), and otherwise the player's whose city has the tile in its area.
 - A deposit gives its tile +1 production once it's shown, but supplies nothing until its improvement is on the tile. A
@@ -27,10 +28,12 @@ resource for as long as they exist:
 | Oil Well    | oil on any terrain                                                    | oil                 | +2 production | 10    |
 
 - The other animals are Game and Seal in Civilization, and Buffalo, Furs, Game, Ivory and Pheasant in Civilization II.
-- Where the rule set allows a mine itself, it takes as long and adds as much as the set says.
+- Where the rule set allows a mine itself, it takes as long and adds as much as the set says. Where it doesn't, a mine
+  takes longer than 10 turns on the few Civilization II terrains that say so (Plains, Swamp and Jungle: 15).
 - A Camp, an Oil Well, a mine and irrigation each take the place of another on the same tile. A Camp or an Oil Well can
   be pillaged, and goes when a city is founded on its tile.
 - Automated workers and computer players build all three, and leave a tile with a resource for its improvement.
+  They don't put a Camp that supplies nothing where something is built already, nor work a rival's deposit.
   With territory, a computer player's workers also go to deposits inside its borders that no city has in its area.
 - A Camp is Shift+C and an Oil Well Shift+O.
 - A city can't start something with none of its resource free. One finished with none free waits. A computer player's

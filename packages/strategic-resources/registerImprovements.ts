@@ -318,6 +318,18 @@ export const registerImprovements = (game: Game): void => {
         )
       )
     ),
+    // A city founded on the tile while a worker was part way through one: it has no use for it.
+    new Built(
+      'strategic-resources:tile-improvement/built/under-a-city',
+      new Low(),
+      new Criterion(
+        (tile: Tile, improvement: TileImprovement): boolean =>
+          isOneOf(improvement, ours) && game.cities.getByTile(tile) !== null
+      ),
+      new Effect((tile: Tile, improvement: TileImprovement): void =>
+        takeOff(tile, improvement)
+      )
+    ),
     new Founded(
       'strategic-resources:city/created/take-off-improvements',
       new Effect((city: City): void =>
@@ -394,10 +406,23 @@ export const registerImprovements = (game: Game): void => {
           )
           .flatMap(([Improvement, improvement, action, turns]) => {
             const deposit = knownDeposit(game, tile, player),
-              supplies =
+              holder =
                 deposit !== null &&
-                neededFor(deposit.resource()) === Improvement &&
-                holderOfDeposit(game, deposit) === player;
+                neededFor(deposit.resource()) === Improvement
+                  ? holderOfDeposit(game, deposit)
+                  : null,
+              supplies = holder === player;
+
+            // Not what would supply somebody else; nor, where it supplies nobody, what would take away something built.
+            if (
+              !supplies &&
+              (holder !== null ||
+                game.tileImprovements
+                  .getByTile(tile)
+                  .some((built) => isOneOf(built, exclusive)))
+            ) {
+              return [];
+            }
 
             return [
               {
@@ -436,12 +461,23 @@ export const registerImprovements = (game: Game): void => {
         }
 
         const deposit = knownDeposit(game, tile, player),
-          Wanted =
-            deposit === null
-              ? ours.find((Improvement) =>
-                  hasImprovement(game, tile, Improvement)
-                ) ?? null
-              : neededFor(deposit.resource());
+          holder = deposit === null ? null : holderOfDeposit(game, deposit);
+
+        // One that's somebody else's isn't worked for them, but the tile can be used otherwise.
+        if (deposit !== null && holder !== null && holder !== player) {
+          return !jobs.some(
+            ([Improvement, improvement]) =>
+              Improvement === neededFor(deposit.resource()) &&
+              improvement === job
+          );
+        }
+
+        const Wanted =
+          deposit === null
+            ? ours.find((Improvement) =>
+                hasImprovement(game, tile, Improvement)
+              ) ?? null
+            : neededFor(deposit.resource());
 
         return (
           Wanted === null ||

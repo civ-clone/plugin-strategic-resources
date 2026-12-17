@@ -60,8 +60,8 @@ const maySite = (game, tile, Improvement, player) => {
     const deposit = (0, exports.knownDeposit)(game, tile, player);
     return ((deposit !== null && (0, exports.neededFor)(deposit.resource()) === Improvement) ||
         (Improvement === improvements_1.Camp &&
-            (0, exports.hasAnimals)(game, tile) &&
-            (0, holdings_1.knows)(game, player, Resources_1.HorsesResource)));
+            (0, holdings_1.knows)(game, player, Resources_1.HorsesResource) &&
+            (0, exports.hasAnimals)(game, tile)));
 };
 exports.maySite = maySite;
 //# sourceMappingURL=sites.js.map

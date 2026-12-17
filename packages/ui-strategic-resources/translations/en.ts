@@ -59,10 +59,10 @@ i18next.addResources('en', 'default', {
   'StrategicResources.needs': 'Needs',
   'Civilopedia.name.Camp': 'Camp',
   'Civilopedia.text.Camp':
-    'A Camp can be built on horses once you have Horseback Riding, and from then on any other animals on land. It gives the tile 1 more food. One on horses supplies you with them; one on other animals supplies nothing. A Camp and irrigation can’t share a tile: building either replaces the other.',
+    'A Camp can be built on horses once you can see them, with Horseback Riding or any other advance that allows something needing horses, and from then on any other animals on land. It gives the tile 1 more food. One on horses supplies you with them; one on other animals supplies nothing. A Camp and irrigation can’t share a tile: building either replaces the other.',
   'Civilopedia.name.OilWell': 'Oil Well',
   'Civilopedia.text.OilWell':
-    'An Oil Well can be built on oil, whatever the terrain, once you can see it, with Refining. It supplies you with the oil and gives the tile 2 more production. It replaces any irrigation, mine or Camp on the tile.',
+    'An Oil Well can be built on oil, whatever the terrain, once you can see it, with Refining or any other advance that allows something needing oil. It supplies you with the oil and gives the tile 2 more production. It replaces any irrigation, mine or Camp on the tile.',
   ...Object.fromEntries(
     Object.entries(names).flatMap(
       ([resource, [name, inSentence, on, advance, improvement]]) => [

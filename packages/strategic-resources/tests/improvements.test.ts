@@ -16,6 +16,7 @@ import Irrigation from '@civ-clone/base-tile-improvement-irrigation/Irrigation';
 import Mine from '@civ-clone/base-tile-improvement-mine/Mine';
 import MovementCost from '@civ-clone/core-unit/Rules/MovementCost';
 import PillageTarget from '@civ-clone/base-unit-action-pillage/Rules/PillageTarget';
+import Player from '@civ-clone/core-player/Player';
 import Refining from '@civ-clone/base-science-advance-refining/Refining';
 import Road from '@civ-clone/base-tile-improvement-road/Road';
 import SteamEngine from '@civ-clone/base-science-advance-steamengine/SteamEngine';
@@ -27,6 +28,7 @@ import { depositSources } from '@civ-clone/base-strategic-resources/sources';
 import TileOwner, { tileOwners } from '@civ-clone/core-territory/TileOwner';
 import { deposits } from '@civ-clone/core-resource/Deposit';
 import { instance as pendingEffects } from '@civ-clone/core-pending-effect/PendingEffectRegistry';
+import { hasAnimals } from '../sites';
 import { held } from '@civ-clone/core-resource/holdings';
 import { mayWorkTerrain } from '@civ-clone/base-strategy-terrain-work/Rules/TerrainWorkSite';
 
@@ -37,7 +39,7 @@ const strategic = depositSources.flatMap(({ features }) => features);
     this.timeout(20000);
 
     const { terrains } = sets[set],
-      { Forest, Grassland, Hills, Plains, Swamp } = terrains,
+      { Desert, Forest, Grassland, Hills, Mountains, Plains, Swamp } = terrains,
       turnsFor = (
         { game }: Awaited<ReturnType<typeof setUp>>,
         worker: any,
@@ -102,24 +104,28 @@ const strategic = depositSources.flatMap(({ features }) => features);
     });
 
     it('keep a special that is a resource off a tile whose terrain changes', async () => {
-      const { game, world } = await setUp(set, Forest);
+      // To the terrains either set has one of them on.
+      for (const To of [Plains, Hills, Mountains, Swamp, Desert]) {
+        const { game, world } = await setUp(set, Forest);
 
-      world
-        .entries()
-        .forEach((tile: Tile) =>
-          tile.setTerrain(new Plains(game.rules) as Terrain)
-        );
-      assert.deepStrictEqual(
         world
           .entries()
-          .flatMap((tile: Tile) =>
-            game.terrainFeatures.getByTerrain(tile.terrain())
-          )
-          .filter((feature) =>
-            strategic.some((Special) => feature instanceof Special)
-          ),
-        []
-      );
+          .forEach((tile: Tile) =>
+            tile.setTerrain(new To(game.rules) as Terrain)
+          );
+        assert.deepStrictEqual(
+          world
+            .entries()
+            .flatMap((tile: Tile) =>
+              game.terrainFeatures.getByTerrain(tile.terrain())
+            )
+            .filter((feature) =>
+              strategic.some((Special) => feature instanceof Special)
+            ),
+          [],
+          To.name
+        );
+      }
     });
 
     it('build a Camp by horses, which supplies them and gives food, in place of irrigation', async () => {
@@ -335,6 +341,66 @@ const strategic = depositSources.flatMap(({ features }) => features);
       new Camp(tile, game.rules);
       assert.deepStrictEqual(jobs(), []);
       assert.ok(!may('irrigation'));
+    });
+
+    it('are not work that takes something away for a Camp that supplies nothing, or that supplies a rival', async () => {
+      const { at, city, deposit, game, learn, player, world } = await setUp(
+          set,
+          Forest
+        ),
+        jobsOn = (tile: Tile) =>
+          game.rules
+            .process(TerrainJobs, tile, player)
+            .flat()
+            .map(({ improvement }) => improvement),
+        wooded = world
+          .entries()
+          .find(
+            (tile: Tile) =>
+              game.extension(deposits).getByTile(tile) === null &&
+              hasAnimals(game, tile)
+          )!,
+        tile = at(5, 5);
+
+      learn(HorsebackRiding);
+      assert.deepStrictEqual(jobsOn(wooded), ['camp']);
+      new Irrigation(wooded, game.rules);
+      assert.deepStrictEqual(jobsOn(wooded), []);
+
+      // Its own horses are worth the irrigation.
+      const founded = city(at(5, 6));
+
+      deposit(tile, HorsesResource);
+      new Irrigation(tile, game.rules);
+      assert.deepStrictEqual(jobsOn(tile), ['camp']);
+
+      // A rival's aren't, but the tile can still be used.
+      const rival = new Player(game.rules);
+
+      game.players.register(rival);
+      game.extension(tileOwners).register(
+        new TileOwner(tile, {
+          player: () => rival,
+          id: () => 'rival',
+        } as any)
+      );
+      assert.ok(founded);
+      assert.deepStrictEqual(jobsOn(tile), []);
+      assert.ok(mayWorkTerrain(game.rules, tile, player, 'irrigation'));
+      assert.ok(!mayWorkTerrain(game.rules, tile, player, 'camp'));
+    });
+
+    it('are not left under a city founded while one was being built', async () => {
+      const { at, city, game, names } = await setUp(set, Plains),
+        tile = at(5, 5);
+
+      city(tile);
+      new Camp(tile, game.rules);
+      new OilWell(tile, game.rules);
+      assert.deepStrictEqual(
+        names(tile).filter((name) => ['Camp', 'OilWell'].includes(name)),
+        []
+      );
     });
 
     it('send a computer player to a deposit in its borders that no city of its works', async () => {

@@ -92,7 +92,7 @@ export const maySite = (
   return (
     (deposit !== null && neededFor(deposit.resource()) === Improvement) ||
     (Improvement === Camp &&
-      hasAnimals(game, tile) &&
-      knows(game, player, HorsesResource))
+      knows(game, player, HorsesResource) &&
+      hasAnimals(game, tile))
   );
 };
