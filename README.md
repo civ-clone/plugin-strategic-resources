@@ -41,8 +41,8 @@ resource for as long as they exist:
 - A player using more than they hold is short: every unit of theirs that uses that resource fights at half strength.
   City improvements go on working. Barbarians need nothing.
 - A unit can't be upgraded to one whose resource isn't free.
-- You're told only of deposits of what you know: each is marked on the map, and its tile's tooltip says how much it has, and
-  which improvement it still needs.
+- You're told only of deposits of what you know: each has its picture on the map, and its tile's tooltip says how much it
+  has, and which improvement it still needs. V, or Options, shows an icon on each as well, to find them all by.
   The top bar says how much of each resource you have free, and you're told when you become short of one.
 
 ## Packages

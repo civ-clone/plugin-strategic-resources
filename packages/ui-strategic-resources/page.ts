@@ -4,6 +4,7 @@ import {
   VERSION,
   depositSpecials,
   depositSprite,
+  depositSprites,
   minedSprite,
   drawIcon,
   drawResource,
@@ -36,6 +37,12 @@ import civ1UraniumMined from './art/civ1/uraniummined.png';
 import civ2CoalMined from './art/civ2/coalmined.png';
 import civ2IronMined from './art/civ2/ironmined.png';
 import civ2UraniumMined from './art/civ2/uraniummined.png';
+import squareOil from './art/oil.png';
+import squareUranium from './art/uranium.png';
+import hexOil from './art/hex/oil.png';
+import hexUranium from './art/hex/uranium.png';
+import isoOil from './art/iso/oil.png';
+import isoUranium from './art/iso/uranium.png';
 import squareCamp from './art/camp.png';
 import squareOilWell from './art/oilwell.png';
 import hexCamp from './art/hex/camp.png';
@@ -65,9 +72,22 @@ export const resourceName = (resource: string): string =>
 // The packs whose art the icons are drawn for: every one, as they're drawn in code.
 const packs = ['civ1-pixelart', 'hex-pixelart', 'iso-pixelart', 'civ1'];
 
-// A deposit's picture over its whole tile in Civilization's and Civilization II's imported sets, as their specials are,
-//  drawn to lie among the player's own (`tools/drawCiv1.js`, `tools/drawCiv2.js`).
+// A deposit's picture over its whole tile, as the pack's specials are: every one in Civilization's and Civilization II's
+//  imported sets, drawn to lie among the player's own (`tools/drawCiv1.js`, `tools/drawCiv2.js`), and in the pixel-art
+//  packs the two drawn as no special of theirs (`tools/drawDeposits.js`, `depositSprites`).
 const art: { [pack: string]: { [resource: string]: string } } = {
+  'civ1-pixelart': {
+    OilResource: squareOil,
+    UraniumResource: squareUranium,
+  },
+  'hex-pixelart': {
+    OilResource: hexOil,
+    UraniumResource: hexUranium,
+  },
+  'iso-pixelart': {
+    OilResource: isoOil,
+    UraniumResource: isoUranium,
+  },
   civ1: {
     CoalResource: civ1Coal,
     HorsesResource: civ1Horses,
@@ -84,7 +104,8 @@ const art: { [pack: string]: { [resource: string]: string } } = {
   },
 };
 
-// The ones a mine supplies, with a mine on them.
+// The ones a mine supplies, with a mine on them, where the picture would cover the pack's own. In the pixel-art packs it
+//  covers only a corner of it, as their specials do.
 const minedArt: { [pack: string]: { [resource: string]: string } } = {
   civ1: {
     CoalResource: civ1CoalMined,
@@ -123,18 +144,21 @@ const improvementArt: { [pack: string]: { [sprite: string]: string } } = {
   },
 };
 
-// The special each deposit is drawn as on the 3D map, besides its badge, as the game tells the map of none of them: not
-//  oil's, whose model is a derrick, which comes with an Oil Well; and there's none for uranium.
+// The special each deposit is drawn as on the 3D map, as the game tells the map of none of them: not oil's own, whose
+//  model is a derrick, which comes with an Oil Well.
 const modelOf: { [resource: string]: string } = {
   CoalResource: 'Coal',
   HorsesResource: 'Horse',
   IronResource: 'Iron',
+  OilResource: 'OilSeep',
+  UraniumResource: 'Uranium',
 };
 
-// How a deposit of each is marked on the map: one look a resource, so the 3D map draws each once. A badge, or in a set
-//  with its picture (`art`), that, with a mine on it once there's one there (`minedArt`).
+// How a deposit of each is marked on the map: one look a resource, so the 3D map draws each once. Its picture over the
+//  tile, with a mine on it once there's one there where it needs one (`minedArt`); and its badge, where there's no room
+//  for the picture, or while the player has the icons shown (`v`).
 const looksWith = (
-  spriteFor: (resource: string) => string
+  spritesFor: (resource: string) => string[]
 ): { [resource: string]: TileMarkLook } =>
   Object.fromEntries(
     resources.map((resource) => [
@@ -143,7 +167,7 @@ const looksWith = (
         id: `${spriteOf(resource)}-${VERSION}`,
         draw: (context) => drawResource(context, resource),
         sprite: {
-          name: spriteFor(resource),
+          name: spritesFor(resource),
           insteadOf: depositSpecials[resource] ?? [],
         },
         ...(modelOf[resource] === undefined
@@ -153,8 +177,11 @@ const looksWith = (
     ])
   );
 
-const looks = looksWith(depositSprite),
-  minedLooks = looksWith(minedSprite);
+const looks = looksWith(depositSprites),
+  minedLooks = looksWith((resource) => [
+    minedSprite(resource),
+    ...depositSprites(resource),
+  ]);
 
 const isMined = ({ improvements }: { improvements?: { _: string }[] }) =>
   (improvements ?? []).some(({ _ }) => _ === 'Mine');
@@ -221,9 +248,9 @@ export const resourcePill = (
 
 /**
  * Strategic resources' page part, in a game that has the add-on:
- *  - a deposit the player knows of is marked on both maps with its resource's badge, in the tile's lower left, or with
- *    its picture over the tile on the 2D map in Civilization's and Civilization II's imported sets (beside a
- *    hut or another special it stays a badge), and named in the tile's tooltip with how much it has ("Iron: 3");
+ *  - a deposit the player knows of has its picture on its tile on both maps, and its resource's badge in the tile's
+ *    lower left while the player has the icons shown, or beside a hut or another special, which the picture would cover;
+ *    and it's named in the tile's tooltip with how much it has ("Iron: 3");
  *    Until its improvement is there, the tooltip says which that is ("Needs: Mine");
  *  - a Camp and an Oil Well have their sprites in every pack, their shapes on the 3D map, and their orders' pictures and
  *    keys, C and O;
@@ -333,7 +360,7 @@ export default (scope: GameScope): void => {
           depositSprite(resource),
           picture,
         ]),
-        ...Object.entries(minedArt[pack]).map(([resource, picture]) => [
+        ...Object.entries(minedArt[pack] ?? {}).map(([resource, picture]) => [
           minedSprite(resource),
           picture,
         ]),

@@ -7,6 +7,7 @@ import {
   SIZE,
   depositSpecials,
   depositSprite,
+  depositSprites,
   drawResource,
   pictures,
   spriteOf,
@@ -18,7 +19,9 @@ import i18next from 'i18next';
 import { shortage } from '../shortage';
 import {
   CoalResource,
+  HorsesResource,
   IronResource,
+  OilResource,
   UraniumResource,
   strategicResources,
 } from '@civ-clone/base-strategic-resources/Resources';
@@ -92,6 +95,64 @@ describe('ui-strategic-resources', () => {
         );
       });
     });
+  });
+
+  it('has a picture of each deposit for the pixel-art packs, its own or the pack’s special, and never their derrick for oil', () => {
+    const root = path.join(__dirname, '..'),
+      page = fs.readFileSync(path.join(root, 'page.ts'), 'utf8');
+
+    names.forEach((resource) =>
+      assert.strictEqual(depositSprites(resource)[0], depositSprite(resource))
+    );
+    assert.deepStrictEqual(
+      names.filter((resource) => depositSprites(resource).length === 1),
+      [OilResource, UraniumResource].map(({ name }) => name)
+    );
+    assert.deepStrictEqual(
+      [CoalResource, HorsesResource, IronResource].map(
+        ({ name }) => depositSprites(name)[1]
+      ),
+      ['terrain/coal', 'terrain/horse', 'terrain/iron']
+    );
+
+    (
+      [
+        ['civ1-pixelart', '', 32, 32],
+        ['hex-pixelart', 'hex/', 32, 36],
+        ['iso-pixelart', 'iso/', 64, 32],
+      ] as const
+    ).forEach(([pack, dir, width, height]) => {
+      const listed = page.match(
+        new RegExp(`'${pack}': \\{\\s*(OilResource[^}]*)\\}`)
+      )?.[1];
+
+      [OilResource, UraniumResource].forEach(({ name }) => {
+        const file = name.replace(/Resource$/, '').toLowerCase(),
+          png = fs.readFileSync(path.join(root, 'art', dir, `${file}.png`)),
+          image = listed?.match(new RegExp(`${name}: (\\w+),`))?.[1];
+
+        assert.deepStrictEqual(
+          [png.readUInt32BE(16), png.readUInt32BE(20)],
+          [width, height],
+          `${pack}: ${file}`
+        );
+        assert.ok(
+          page.includes(`import ${image} from './art/${dir}${file}.png';`),
+          `${pack}: ${file}`
+        );
+      });
+    });
+  });
+
+  it('draws every deposit as a special on the 3D map, so each is seen with the icons hidden', () => {
+    const listed =
+      fs
+        .readFileSync(path.join(__dirname, '..', 'page.ts'), 'utf8')
+        .match(/const modelOf[^;]*;/)?.[0] ?? '';
+
+    names.forEach((resource) =>
+      assert.ok(listed.includes(`${resource}: '`), resource)
+    );
   });
 
   it('draws nothing of Civilization II’s outside its tile, where the tiles beside it would cover it', () =>
