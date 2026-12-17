@@ -7,6 +7,41 @@ const { Art, R, smooth } = require('./shading');
 const out = path.join(__dirname, '..', 'art', 'civ2');
 fs.mkdirSync(out, { recursive: true });
 const f = (n) => path.join(out, n + '.png');
+// A deposit, and the same one with a mine on it, so the two can be told apart: the mine's way in, in front of it.
+const mined = (a, name) => {
+  a.diamond();
+  a.save(f(name));
+  a.poly(
+    [
+      [12, 14],
+      [24, 14],
+      [27, 25],
+      [10, 25],
+    ],
+    'rock',
+    (u, y) => 0.75 - u * 0.4 - (y - 14) * 0.015,
+    0.1
+  );
+  a.poly(
+    [
+      [15, 17],
+      [22, 17],
+      [22, 25],
+      [15, 25],
+    ],
+    'dark',
+    () => 0.05
+  );
+  a.line(14, 17, 14, 25, ['#c79f67', '#9f731f', '#8b5f17']);
+  a.line(15, 17, 15, 25, '#4b2b0b');
+  a.line(22, 17, 22, 25, ['#af8327', '#8b5f17']);
+  a.line(23, 17, 23, 25, '#4b2b0b');
+  a.line(12, 15, 25, 15, ['#c79f67', '#af8327', '#8b5f17']);
+  a.line(12, 16, 25, 16, '#6b3f13');
+  a.line(17, 24, 17, 26, '#979797').line(20, 24, 20, 26, '#979797');
+  a.diamond();
+  a.save(f(`${name}mined`));
+};
 {
   // Two horses, one behind the other.
   const a = new Art(64, 32);
@@ -101,8 +136,7 @@ const f = (n) => path.join(out, n + '.png');
   bar(18, 15);
   bar(33, 15);
   bar(25.5, 8);
-  a.diamond();
-  a.save(f('iron'));
+  mined(a, 'iron');
 }
 {
   // Coal: a pit's cart, heaped.
@@ -161,38 +195,43 @@ const f = (n) => path.join(out, n + '.png');
       0.04
     );
   });
-  a.diamond();
-  a.save(f('coal'));
+  mined(a, 'coal');
 }
 {
-  // Oil: a wooden derrick over a black pool.
+  // Oil: a seep, welling up black out of the ground. The derrick comes with an Oil Well.
   const a = new Art(64, 32);
-  a.ell(
-    32,
-    25.5,
-    11,
-    2.8,
-    'dark',
-    (u, v, x, y) => 0.12 + smooth(x / 2, y, 81) * 0.4,
-    0.1
-  );
-  a.px(27, 26, '#5b5b5b').px(28, 26, '#979797').px(29, 26, '#5b5b5b');
-  const w = (x1, y1, x2, y2, c) => a.line(x1, y1, x2, y2, c);
-  for (let i = 0, y = 25; i < 5; i++) {
-    const y2 = y - 4.6,
-      s = (q) => 2 + (q - 2) * 0.3;
-    w(32 - s(y), y, 32 + s(y2), y2, '#4b2b0b');
-    w(32 + s(y), y, 32 - s(y2), y2, '#6b3f13');
-    w(32 - s(y), y, 32 + s(y), y, ['#af8327', '#6b3f13']);
-    y = y2;
-  }
-  w(32, 2, 32, 26, '#333333');
-  w(30, 2, 23, 25, ['#bf972f', '#8b5f17']);
-  w(34, 2, 41, 25, ['#6b3f13', '#4b2b0b']);
-  w(31, 2, 24, 25, '#4b2b0b');
-  w(29, 2, 35, 2, '#9f731f');
-  w(30, 1, 34, 1, '#4b2b0b');
-  w(31, 0, 32, 0, '#333333');
+  for (const [x, y, rx, ry] of [
+    [32, 20, 14, 5.2],
+    [22, 21, 6, 2.6],
+    [43, 17, 6, 2.4],
+  ])
+    a.ell(
+      x,
+      y,
+      rx,
+      ry,
+      'dark',
+      (u, v, px, py) => 0.08 + smooth(px / 2.4, py / 1.3, 81) * 0.42 - v * 0.08,
+      0.08
+    );
+  // What wells up in the middle, and the light on it.
+  a.ell(32, 15, 4, 4.6, 'dark', (u, v) => 0.42 - u * 0.3 - v * 0.2, 0.06);
+  a.ell(32, 11, 2, 3, 'dark', (u) => 0.45 - u * 0.3, 0.06);
+  for (const [x, y, c] of [
+    [30, 10, '#979797'],
+    [30, 11, '#7b7b7b'],
+    [29, 13, '#b7b7b7'],
+    [29, 14, '#979797'],
+    [30, 13, '#5b5b7b'],
+    [24, 20, '#7b7b97'],
+    [25, 20, '#5b5b7b'],
+    [37, 21, '#7b7b97'],
+    [38, 21, '#979797'],
+    [39, 21, '#5b5b7b'],
+    [44, 16, '#7b7b97'],
+    [45, 16, '#5b5b7b'],
+  ])
+    a.px(x, y, c);
   a.diamond();
   a.save(f('oil'));
 }
@@ -234,6 +273,125 @@ const f = (n) => path.join(out, n + '.png');
   c(28, 2, 6, 20, 0.5);
   c(41, 13, 4, 9, 1);
   c(20, 16, 3, 6, -0.5);
+  mined(a, 'uranium');
+}
+// Rails between posts, for a Camp, its near side lit and its foot in shade.
+const rails = (a, points) =>
+  points.slice(1).forEach(([x2, y2], i) => {
+    const [x1, y1] = points[i],
+      posts = Math.max(1, Math.round(Math.abs(x2 - x1) / 6));
+
+    [5, 2].forEach((up) => {
+      a.line(x1, y1 - up, x2, y2 - up, ['#9f731f', '#8b5f17', '#af8327']);
+      a.line(x1, y1 - up + 1, x2, y2 - up + 1, '#4b2b0b');
+    });
+    for (let post = 0; post <= posts; post++) {
+      const x = Math.round(x1 + ((x2 - x1) * post) / posts),
+        y = Math.round(y1 + ((y2 - y1) * post) / posts);
+
+      a.line(x, y - 7, x, y, ['#af8327', '#8b5f17', '#6b3f13']);
+      a.line(x + 1, y - 6, x + 1, y, '#2b1b00');
+      a.px(x + 2, y, '#131313');
+    }
+  });
+{
+  // The Camp: rails round the diamond's edge, its animals in the middle, and a hide tent in its left corner.
+  const a = new Art(64, 32);
+  rails(a, [
+    [20, 11],
+    [31, 6],
+  ]);
+  rails(a, [
+    [42, 10],
+    [56, 17],
+  ]);
+  a.shadow(14, 19.5, 9, 1.4);
+  a.poly(
+    [
+      [13, 8],
+      [15, 8],
+      [22, 19],
+      [6, 19],
+    ],
+    'sand',
+    (u, y) => 1.02 - u * 0.65 - y * 0.012
+  );
+  a.poly(
+    [
+      [13.5, 13],
+      [15, 13],
+      [17, 19],
+      [11, 19],
+    ],
+    'dark',
+    () => 0.15
+  );
+  a.line(12, 7, 15, 10, '#4b2b0b').line(16, 7, 13, 10, '#6b3f13');
+  for (let x = 10; x < 19; x++)
+    if (x < 13 || x > 15) a.px(x, 14, x % 2 ? '#970000' : '#c79f67');
+  rails(a, [
+    [31, 30],
+    [56, 17],
+  ]);
   a.diamond();
-  a.save(f('uranium'));
+  a.save(f('camp'));
+}
+{
+  // The Oil Well: a lattice derrick, its engine house beside it.
+  const a = new Art(64, 32),
+    top = 2,
+    foot = 24,
+    side = (y) => 1.5 + ((y - top) / (foot - top)) * 7;
+  a.shadow(35, 25, 16, 2.6);
+  a.poly(
+    [
+      [20, 24],
+      [44, 24],
+      [46, 27],
+      [18, 27],
+    ],
+    'wood',
+    (u, y) => 0.85 - u * 0.4 - (y - 24) * 0.12
+  );
+  [
+    [2, 8],
+    [8, 13],
+    [13, 18],
+    [18, 24],
+  ].forEach(([y1, y2]) => {
+    a.line(32 - side(y1), y1, 32 + side(y2), y2, '#4b4b4b');
+    a.line(32 + side(y1), y1, 32 - side(y2), y2, '#636363');
+    a.line(32 - side(y2), y2, 32 + side(y2), y2, ['#b7b7b7', '#7b7b7b']);
+  });
+  for (let y = top; y <= foot; y++) {
+    a.px(32 - side(y), y, '#d7d7d7').px(33 - side(y), y, '#7b7b7b');
+    a.px(31 + side(y), y, '#636363').px(32 + side(y), y, '#333333');
+  }
+  a.line(29, 1, 35, 1, ['#d7d7d7', '#979797', '#4b4b4b']);
+  a.line(30, 0, 34, 0, '#636363');
+  a.line(32, 2, 32, 15, '#232323').px(32, 16, '#ef9f07').px(32, 17, '#9f731f');
+  // The engine house.
+  a.poly(
+    [
+      [42, 18],
+      [51, 18],
+      [51, 24],
+      [42, 24],
+    ],
+    'ochre',
+    (u) => 0.75 - u * 0.4
+  );
+  a.poly(
+    [
+      [43, 15],
+      [50, 15],
+      [53, 18],
+      [41, 18],
+    ],
+    'steel',
+    (u) => 0.75 - u * 0.4
+  );
+  a.line(45, 21, 45, 23, '#131313').line(46, 21, 46, 23, '#131313');
+  a.diamond();
+  a.save(f('oilwell'));
 }

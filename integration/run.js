@@ -55,84 +55,101 @@ const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'resources-')),
   };
 
 process.stdout.write(`games and saves in ${directory}\n`);
-require('./build')(webRenderer, bundle);
 
-check('the UI package imports only what the renderer’s packages export', () => {
-  try {
-    // The check looks for the files the renderer generates, which a fresh checkout hasn't got.
-    execFileSync('node', ['buildTranslationList.js'], { cwd: webRenderer });
-    execFileSync('npm', ['run', '--silent', 'test:packages'], {
-      cwd: webRenderer,
-      encoding: 'utf8',
-    });
-  } catch (error) {
-    throw new Error(`${error.stdout ?? ''}${error.stderr ?? ''}`);
-  }
-});
+const main = async () => {
+  await require('./build')(webRenderer, bundle);
 
-['civ1', 'civ1-enhanced', 'civ2', 'civ2-enhanced'].forEach((set) => {
-  const file = (name) => path.join(directory, `${set}-${name}.json`),
-    env = { SR_SET: set };
-  let plain, ticked;
-
-  check(`${set}: a game without the add-on has nothing of it`, () => {
-    plain = play('plain', file('plain'), env);
-    assert.deepStrictEqual(plain.errors, []);
-    assert.strictEqual(plain.mentionsInSave, 0);
-  });
-  check(`${set}: one with it starts the same, and has deposits`, () => {
-    ticked = play('ticked', file('ticked'), env);
-    assert.deepStrictEqual(ticked.errors, []);
-    assert.deepStrictEqual(ticked.aiFailures, {});
-    assert.deepStrictEqual(ticked.starts, plain.starts);
-    Object.entries(ticked.deposits).forEach(([resource, found]) =>
-      assert.ok(parseInt(found, 10) > 0, `no ${resource}`)
-    );
-    assert.deepStrictEqual(
-      Object.keys(ticked.chooseAgain).filter((what) => what.includes('LOST')),
-      []
-    );
-  });
-  check(`${set}: a saved game loads with what each player held`, () => {
-    const loaded = play('load', file('ticked'), env);
-
-    assert.deepStrictEqual(loaded.errors, []);
-    assert.deepStrictEqual(loaded.atLoad, ticked.atSave);
-  });
-  check(`${set}: the rules say what they should as a resource runs out`, () => {
-    const { someFree, noneFree, short, barbarians } = play(
-        'rules',
-        file('ticked'),
-        env
-      ),
-      waits = ['strategic-resources:city/hold/waiting-for-resource'];
-
-    assert.deepStrictEqual(someFree.refusedInAnotherCity, []);
-    assert.deepStrictEqual(someFree.wouldWait, []);
-    assert.strictEqual(someFree.warriorMayBecomeHorseman, true);
-    [noneFree, short].forEach((asked) => {
-      assert.deepStrictEqual(asked.refused, []);
-      assert.strictEqual(asked.refusedInAnotherCity.length, 1);
-      assert.deepStrictEqual(asked.wouldWait, waits);
-      assert.strictEqual(asked.warriorMayBecomeHorseman, false);
-      assert.strictEqual(asked.horsemanMayStayOne, true);
-    });
-
-    const ratio = ([attack, , otherwise]) => attack / otherwise;
-
-    assert.strictEqual(ratio(someFree.attack), 1);
-    assert.strictEqual(ratio(noneFree.attack), 1);
-    assert.strictEqual(ratio(short.attack), 0.5);
-
-    if (Array.isArray(barbarians)) {
-      assert.strictEqual(ratio(barbarians), 1);
+  check(
+    'the UI package imports only what the renderer’s packages export',
+    () => {
+      try {
+        // The check looks for the files the renderer generates, which a fresh checkout hasn't got.
+        execFileSync('node', ['buildTranslationList.js'], { cwd: webRenderer });
+        execFileSync('npm', ['run', '--silent', 'test:packages'], {
+          cwd: webRenderer,
+          encoding: 'utf8',
+        });
+      } catch (error) {
+        throw new Error(`${error.stdout ?? ''}${error.stderr ?? ''}`);
+      }
     }
+  );
+
+  ['civ1', 'civ1-enhanced', 'civ2', 'civ2-enhanced'].forEach((set) => {
+    const file = (name) => path.join(directory, `${set}-${name}.json`),
+      env = { SR_SET: set };
+    let plain, ticked;
+
+    check(`${set}: a game without the add-on has nothing of it`, () => {
+      plain = play('plain', file('plain'), env);
+      assert.deepStrictEqual(plain.errors, []);
+      assert.strictEqual(plain.mentionsInSave, 0);
+    });
+    // Not from the same starts: the specials that are a resource are hidden, so a start is chosen without them.
+    check(`${set}: one with it has deposits, and they are improved`, () => {
+      ticked = play('ticked', file('ticked'), env);
+      assert.deepStrictEqual(ticked.errors, []);
+      assert.deepStrictEqual(ticked.aiFailures, {});
+      Object.entries(ticked.deposits).forEach(([resource, found]) =>
+        assert.ok(parseInt(found, 10) > 0, `no ${resource}`)
+      );
+      ['Camp', 'Mine'].forEach((improvement) =>
+        assert.ok(
+          ticked.end.some(({ improvements }) => improvements[improvement] > 0),
+          `no ${improvement}`
+        )
+      );
+      assert.deepStrictEqual(
+        Object.keys(ticked.chooseAgain).filter((what) => what.includes('LOST')),
+        []
+      );
+    });
+    check(`${set}: a saved game loads with what each player held`, () => {
+      const loaded = play('load', file('ticked'), env);
+
+      assert.deepStrictEqual(loaded.errors, []);
+      assert.deepStrictEqual(loaded.atLoad, ticked.atSave);
+    });
+    check(
+      `${set}: the rules say what they should as a resource runs out`,
+      () => {
+        const { someFree, noneFree, short, barbarians } = play(
+            'rules',
+            file('ticked'),
+            env
+          ),
+          waits = ['strategic-resources:city/hold/waiting-for-resource'];
+
+        assert.deepStrictEqual(someFree.refusedInAnotherCity, []);
+        assert.deepStrictEqual(someFree.wouldWait, []);
+        assert.strictEqual(someFree.warriorMayBecomeHorseman, true);
+        [noneFree, short].forEach((asked) => {
+          assert.deepStrictEqual(asked.refused, []);
+          assert.strictEqual(asked.refusedInAnotherCity.length, 1);
+          assert.deepStrictEqual(asked.wouldWait, waits);
+          assert.strictEqual(asked.warriorMayBecomeHorseman, false);
+          assert.strictEqual(asked.horsemanMayStayOne, true);
+        });
+
+        const ratio = ([attack, , otherwise]) => attack / otherwise;
+
+        assert.strictEqual(ratio(someFree.attack), 1);
+        assert.strictEqual(ratio(noneFree.attack), 1);
+        assert.strictEqual(ratio(short.attack), 0.5);
+
+        if (Array.isArray(barbarians)) {
+          assert.strictEqual(ratio(barbarians), 1);
+        }
+      }
+    );
   });
-});
 
-if (failures.length > 0) {
-  process.stdout.write(`${failures.length} failed\n`);
-  process.exit(1);
-}
+  if (failures.length > 0) {
+    process.stdout.write(`${failures.length} failed\n`);
+    process.exit(1);
+  }
 
-process.stdout.write('all passed\n');
+  process.stdout.write('all passed\n');
+};
+
+main();

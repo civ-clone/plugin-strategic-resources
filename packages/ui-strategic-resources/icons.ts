@@ -157,6 +157,10 @@ export const drawIcon = (resource: string): HTMLCanvasElement => {
 export const depositSprite = (resource: string): string =>
   `terrain/deposit${resource.replace(/Resource$/, '').toLowerCase()}`;
 
+/** The same picture with the mine that supplies it, as the picture would cover the pack's own mine. */
+export const minedSprite = (resource: string): string =>
+  `${depositSprite(resource)}mined`;
+
 /** The specials a resource's deposit can lie on, whose own picture it's drawn in place of, by their class names. */
 export const depositSpecials: { [resource: string]: readonly string[] } = {
   CoalResource: ['Coal'],

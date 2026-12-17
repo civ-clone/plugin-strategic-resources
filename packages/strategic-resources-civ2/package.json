@@ -22,7 +22,9 @@
     "@civ-clone/base-city-improvement-nuclearplant": "^0.1.0",
     "@civ-clone/base-strategic-resources": "^0.1.0",
     "@civ-clone/civ2-unit": "*",
+    "@civ-clone/civ2-world": "*",
     "@civ-clone/core-game": "^0.1.20",
+    "@civ-clone/core-terrain-feature": "^0.1.5",
     "@civ-clone/strategic-resources": "^0.1.0"
   }
 }

@@ -31,6 +31,9 @@ import {
   HorsesResource,
   strategicResources,
 } from '@civ-clone/base-strategic-resources/Resources';
+import { Camp, OilWell } from '@civ-clone/strategic-resources/improvements';
+import Mine from '@civ-clone/base-tile-improvement-mine/Mine';
+import { hasImprovement, isWorked } from '@civ-clone/strategic-resources/sites';
 import { typeNameOf } from '@civ-clone/core-data-object/DataObject';
 
 const [scenario, file] = process.argv.slice(2),
@@ -152,6 +155,29 @@ const chooseAgain: { [what: string]: number } = {};
 const turn = (): number => defaultGame.turn.value(),
   players = (): any[] =>
     defaultGame.players.entries().filter((player: any) => !isBarbarian(player)),
+  // What a player's cities make of a yield between them.
+  yieldOf = (player: any, name: string): number =>
+    defaultGame.cities
+      .getByPlayer(player)
+      .filter((city: any) => !city.destroyed())
+      .flatMap((city: any) => city.yields())
+      .filter((cityYield: any) => cityYield.constructor.name === name)
+      .reduce((total: number, cityYield: any) => total + cityYield.value(), 0),
+  // How many of the deposits in their cities' areas are improved, and how many there are.
+  improvedOf = (player: any, ResourceType: any): string => {
+    const theirs = defaultGame
+      .extension(deposits)
+      .entries()
+      .filter(
+        (deposit: any) =>
+          deposit.resource() === ResourceType &&
+          holderOfDeposit(defaultGame, deposit) === player
+      );
+
+    return `${
+      theirs.filter((deposit: any) => isWorked(defaultGame, deposit)).length
+    }/${theirs.length}`;
+  },
   state = (): any =>
     players().map((player) => {
       const units: { [name: string]: number } = {};
@@ -163,8 +189,23 @@ const turn = (): number => defaultGame.turn.value(),
       return {
         cities: defaultGame.cities.getByPlayer(player).length,
         units: Object.values(units).reduce((a, b) => a + b, 0),
+        production: yieldOf(player, 'Production'),
+        food: yieldOf(player, 'Food'),
+        advances: defaultGame.playerResearch.getByPlayer(player).complete()
+          .length,
         ...(ticked
           ? {
+              improvements: Object.fromEntries(
+                [Camp, OilWell, Mine].map((Improvement) => [
+                  Improvement.name,
+                  defaultGame.cities
+                    .getByPlayer(player)
+                    .flatMap((city: any) => city.tiles().entries())
+                    .filter((tile: any) =>
+                      hasImprovement(defaultGame, tile, Improvement)
+                    ).length,
+                ])
+              ),
               needing: defaultGame.units
                 .getByPlayer(player)
                 .filter(
@@ -179,7 +220,7 @@ const turn = (): number => defaultGame.turn.value(),
                         defaultGame,
                         player,
                         ResourceType
-                      )}`
+                      )} from ${improvedOf(player, ResourceType)}`
                     : '-',
                 ])
               ),

@@ -48,6 +48,31 @@ fs.mkdirSync(out, { recursive: true });
 const put = (name, rows, w, h = w) =>
   write(path.join(out, name + '.png'), P, rows, w, h);
 const res = (name, rows) => put(name, rows, 15);
+// A deposit a mine is on, so it can be told from one without: the same picture, the mine's way in over its corner.
+const ADIT = [
+  '..kkkk..',
+  '.kssssk.',
+  'kssbbssk',
+  'ksbkkbsk',
+  'ksbkkbsk',
+  'ksbkkbsk',
+  'kkkkkkkk',
+];
+const mined = (name, rows) => {
+  res(name, rows);
+  res(
+    `${name}mined`,
+    rows.map((row, y) =>
+      [...row]
+        .map((letter, x) => {
+          const over = ADIT[y - 8]?.[x] ?? '.';
+
+          return over === '.' ? letter : over;
+        })
+        .join('')
+    )
+  );
+};
 res('horses', [
   '...............',
   '..........k.k..',
@@ -65,7 +90,7 @@ res('horses', [
   'g..d...d...gg..',
   '...............',
 ]);
-res('iron', [
+mined('iron', [
   '...............',
   '...............',
   '.....wwwww.....',
@@ -82,7 +107,7 @@ res('iron', [
   '...............',
   '...............',
 ]);
-res('coal', [
+mined('coal', [
   '...............',
   '...............',
   '.....kkk.......',
@@ -99,24 +124,25 @@ res('coal', [
   'gggggggggggggg.',
   '...............',
 ]);
+// A seep in the ground: the derrick comes with an Oil Well.
 res('oil', [
+  '...............',
+  '...............',
   '.......k.......',
-  '......kkk......',
-  '......b.b......',
-  '......bbb......',
-  '.....b.b.b.....',
-  '.....bb.bb.....',
-  '.....b.b.b.....',
-  '....bbbbbbb....',
-  '....b.b.b.b....',
-  '....b..b..b....',
-  '...b..b.b..b...',
-  '...bbbbkbbbb...',
+  '......kk.......',
+  '......kgk......',
+  '.....kgkk......',
+  '.....kkkk......',
+  '......kk...k...',
+  '...kkkkkkkkk...',
+  '.kkkkgddkkkkkk.',
+  '.kkkgdkkkkdkkk.',
+  'kkkkkkkkkkgdkk.',
   '..kkkkkkkkkkk..',
-  '.kkkgdkkkkkkkk.',
-  '...kkkkkkkk....',
+  '....kkkk.kk....',
+  '...............',
 ]);
-res('uranium', [
+mined('uranium', [
   '...............',
   '......k........',
   '.....kLk.......',
@@ -132,4 +158,42 @@ res('uranium', [
   '.kddkkkkkkddk..',
   '..kkkkkkkkkk...',
   '...............',
+]);
+// Built over the square, as its mine is: the Camp's rails round the edge with its animals in the middle, and a tent.
+const sq = (name, rows) => put(name, rows, 16);
+sq('camp', [
+  '...k............',
+  '..ksk.....b..b..',
+  '..ksk.ssssssssss',
+  '.ksswk....b..b..',
+  '.ksksk..........',
+  'kskkssk.........',
+  'kkkkkkk.........',
+  '................',
+  '...............b',
+  'b..............s',
+  's..............b',
+  'b..............s',
+  's...b..b..b..b.b',
+  'bssssssssssssssb',
+  'b...b..b..b..b.b',
+  '................',
+]);
+sq('oilwell', [
+  '......kkkk......',
+  '......khhk......',
+  '......k..k......',
+  '.....khkkhk.....',
+  '.....kh.hgk.....',
+  '.....khkkgk.....',
+  '....kh.kk.gk....',
+  '....khk..kgk....',
+  '....khhhhhgk....',
+  '...kh.k..k.gk...',
+  '...kh..kk..gk...',
+  '...khkk..kkgk...',
+  '..khhhhhhhhhgk..',
+  '..kbbbbbbbbbbk..',
+  '..kkkkkkkkkkkkk.',
+  '............kkk.',
 ]);

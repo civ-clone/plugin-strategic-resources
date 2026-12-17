@@ -74,6 +74,8 @@ describe("the add-on's rules", () => {
       cities: {
         entries: () => [city],
         getByPlayer: (owner: any) => (owner === player ? [city] : []),
+        // The horses are under the city, so they need no Camp.
+        getByTile: (of: any) => (of === tile ? city : null),
       },
       cityBuilds: { getByCity: (of: any) => builds.get(of) },
       cityImprovements: { getByCity: () => [] },
@@ -289,6 +291,7 @@ describe("the add-on's rules", () => {
     assert.deepStrictEqual(depositAt(horses.tile()), {
       resource: 'HorsesResource',
       amount: 3,
+      needs: 'Camp',
     });
     assert.strictEqual(depositAt(iron), null);
     assert.strictEqual(depositAt({}), null);
@@ -305,6 +308,7 @@ describe("the add-on's rules", () => {
     assert.deepStrictEqual(depositAt(iron), {
       resource: 'IronResource',
       amount: 2,
+      needs: 'Mine',
     });
     assert.deepStrictEqual(Object.keys(told(Player, 'resources', player)), [
       'HorsesResource',

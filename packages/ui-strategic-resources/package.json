@@ -21,6 +21,8 @@
     }
   },
   "peerDependencies": {
+    "@civ-clone/base-science-advance-horsebackriding": "^0.1.0",
+    "@civ-clone/base-science-advance-refining": "^0.1.0",
     "@civ-clone/base-strategic-resources": "^0.1.0",
     "@civ-clone/core-game": "^0.1.20",
     "@civ-clone/core-player": "^0.1.10",
@@ -33,6 +35,7 @@
     "@civ-clone/ui-component-stat-pill": "*",
     "@civ-clone/ui-component-tooltip": "*",
     "@civ-clone/ui-hud": "*",
+    "@civ-clone/ui-map": "*",
     "@civ-clone/ui-platform": "*",
     "@civ-clone/ui-protocol": "*",
     "@civ-clone/ui-reports": "*",

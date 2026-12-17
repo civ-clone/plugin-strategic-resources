@@ -1,10 +1,14 @@
 import AdditionalData from '@civ-clone/core-data-object/AdditionalData';
 import Game from '@civ-clone/core-game/Game';
 import Player from '@civ-clone/core-player/Player';
-/** What a player is told of a deposit: its resource's class name, and how much it has. */
+/**
+ * What a player is told of a deposit: its resource's class name, how much it has, and the class name of the improvement
+ *  it supplies nothing without, whether or not that's there.
+ */
 export type DepositData = {
   resource: string;
   amount: number;
+  needs: string | null;
 };
 /** What a player has of each resource they know, by its class name: what their deposits hold, and what's in use. */
 export type ResourcesData = {

@@ -28,7 +28,7 @@ export const neededBy = (
     )
     .map(({ subject }: Requirement): IConstructor => subject);
 
-/** The advance that shows `ResourceType`'s deposits, or `null` for one seen from the start. */
+/** The advance that shows `ResourceType`'s deposits, or `null` for a resource that isn't one of the add-on's. */
 export const shownWith = (
   ResourceType: typeof Resource
 ): typeof Advance | null =>

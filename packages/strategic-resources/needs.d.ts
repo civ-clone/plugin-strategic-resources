@@ -9,7 +9,7 @@ export declare const neededBy: (
   game: Game,
   ResourceType: typeof Resource
 ) => IConstructor[];
-/** The advance that shows `ResourceType`'s deposits, or `null` for one seen from the start. */
+/** The advance that shows `ResourceType`'s deposits, or `null` for a resource that isn't one of the add-on's. */
 export declare const shownWith: (
   ResourceType: typeof Resource
 ) => typeof Advance | null;
