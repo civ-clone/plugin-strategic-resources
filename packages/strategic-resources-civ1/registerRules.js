@@ -3,11 +3,13 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.register = exports.civ1Needs = void 0;
+exports.register = exports.civ1Animals = exports.civ1Needs = void 0;
 const Resources_1 = require("@civ-clone/base-strategic-resources/Resources");
 const Units_1 = require("@civ-clone/civ1-unit/Units");
 const registerNeeds_1 = __importDefault(require("@civ-clone/strategic-resources/registerNeeds"));
 const Factory_1 = __importDefault(require("@civ-clone/base-city-improvement-factory/Factory"));
+const registerCampSites_1 = __importDefault(require("@civ-clone/strategic-resources/registerCampSites"));
+const TerrainFeatures_1 = require("@civ-clone/civ1-world/TerrainFeatures");
 const NuclearPlant_1 = __importDefault(require("@civ-clone/base-city-improvement-nuclearplant/NuclearPlant"));
 const defaultGame_1 = require("@civ-clone/core-game/defaultGame");
 /**
@@ -32,8 +34,13 @@ exports.civ1Needs = [
     [Units_1.Nuclear, Resources_1.UraniumResource],
     [NuclearPlant_1.default, Resources_1.UraniumResource],
 ];
+/** Civilization's animals a Camp can go by, besides horses. Not those at sea. */
+exports.civ1Animals = [TerrainFeatures_1.Game, TerrainFeatures_1.Seal];
 /** The Strategic resources add-on with Civilization's units and city improvements. */
-const register = (game) => (0, registerNeeds_1.default)(game, 'strategic-resources-civ1', exports.civ1Needs);
+const register = (game) => {
+    (0, registerNeeds_1.default)(game, 'strategic-resources-civ1', exports.civ1Needs);
+    (0, registerCampSites_1.default)(game, 'strategic-resources-civ1', exports.civ1Animals);
+};
 exports.register = register;
 // The plugin loader imports each package for this side effect.
 (0, exports.register)(defaultGame_1.defaultGame);

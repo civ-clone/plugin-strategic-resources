@@ -74,6 +74,8 @@ describe("the add-on's rules", () => {
       cities: {
         entries: () => [city],
         getByPlayer: (owner: any) => (owner === player ? [city] : []),
+        // The horses are under the city, so they need no Camp.
+        getByTile: (of: any) => (of === tile ? city : null),
       },
       cityBuilds: { getByCity: (of: any) => builds.get(of) },
       cityImprovements: { getByCity: () => [] },

@@ -3,7 +3,34 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-module.exports = (webRenderer, outfile) => {
+// An `alias` gives the copy to whatever asks for a package by name. The plugin list asks by path, so that's sent to the
+//  copy too, or the game would have both.
+const standIn = (overrides) => ({
+  name: 'stand-in',
+  setup: (build) =>
+    build.onResolve({ filter: /.*/ }, async ({ path: wanted, ...args }) => {
+      if (args.pluginData === standIn) {
+        return undefined;
+      }
+
+      const resolved = await build.resolve(wanted, {
+          importer: args.importer,
+          kind: args.kind,
+          namespace: args.namespace,
+          resolveDir: args.resolveDir,
+          pluginData: standIn,
+        }),
+        [, name, file] =
+          resolved.path.match(/.*node_modules\/(@civ-clone\/[^/]+)\/(.+)$/) ??
+          [];
+
+      return overrides[name] === undefined
+        ? resolved
+        : { ...resolved, path: path.join(overrides[name], file) };
+    }),
+});
+
+module.exports = async (webRenderer, outfile) => {
   const driver = path.join(
     webRenderer,
     'node_modules/@civ-clone/strategic-resources/.integration/play.ts'
@@ -74,7 +101,7 @@ module.exports = (webRenderer, outfile) => {
 
   fs.mkdirSync(path.dirname(driver), { recursive: true });
   fs.copyFileSync(path.join(__dirname, 'play.ts'), driver);
-  require(path.join(webRenderer, 'node_modules/esbuild')).buildSync({
+  await require(path.join(webRenderer, 'node_modules/esbuild')).build({
     entryPoints: [driver],
     bundle: true,
     keepNames: true,
@@ -84,6 +111,7 @@ module.exports = (webRenderer, outfile) => {
     outfile,
     logLevel: 'error',
     alias: { 'web-renderer': webRenderer, ...overrides },
+    plugins: [standIn(overrides)],
   });
 };
 

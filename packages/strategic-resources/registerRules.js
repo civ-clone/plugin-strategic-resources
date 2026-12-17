@@ -20,6 +20,7 @@ const sources_1 = require("@civ-clone/base-strategic-resources/sources");
 const isBarbarian_1 = __importDefault(require("@civ-clone/base-civilization-barbarian/isBarbarian"));
 const isHuman_1 = __importDefault(require("@civ-clone/base-difficulty/lib/isHuman"));
 const place_1 = __importDefault(require("@civ-clone/core-resource/place"));
+const registerImprovements_1 = __importDefault(require("./registerImprovements"));
 const additionalData_1 = __importDefault(require("./additionalData"));
 const shownBy_1 = require("./shownBy");
 const registerNeeds_1 = require("./registerNeeds");
@@ -42,11 +43,10 @@ const register = (game) => {
     // What a player is sent of it.
     game.additionalData.register(...(0, additionalData_1.default)(game));
     game.rules.register(
-    // With random numbers of their own, from the game's seed: the same game has the same deposits, and its starts and
-    //  everything after are as they'd be without them.
+    // With random numbers of their own, from the game's seed: the same game has the same deposits, and the rest of the
+    //  map is as it'd be without them.
     new Built_1.default('strategic-resources:world/built/place-deposits', new Low_1.default(), new Effect_1.default((world) => (0, place_1.default)(game, world, sources_1.depositSources, (0, Rng_1.createRng)(game.rng.seed() ^ PLACEMENT)))), new Rules_1.ResourceKnown('strategic-resources:resource/known/shown-by', new Effect_1.default((player, ResourceType) => shownBy_1.shownBy.some(([Shown, AdvanceType]) => Shown === ResourceType &&
-        (AdvanceType === null ||
-            game.playerResearch.getByPlayer(player).completed(AdvanceType))))), new Hold_1.default(exports.WAITING_FOR_RESOURCE, new Criterion_1.default((cityBuild, Item) => (0, registerNeeds_1.waitsForResource)(game, cityBuild, Item))), 
+        game.playerResearch.getByPlayer(player).completed(AdvanceType)))), new Hold_1.default(exports.WAITING_FOR_RESOURCE, new Criterion_1.default((cityBuild, Item) => (0, registerNeeds_1.waitsForResource)(game, cityBuild, Item))), 
     // Nobody is there to choose again for a computer player's city, or one on Auto: it keeps its shields and builds
     //  something else.
     new BuildingHeld_1.default('strategic-resources:city/building-held/choose-again', new Criterion_1.default((cityBuild, Item, held) => held.includes(exports.WAITING_FOR_RESOURCE)), new Criterion_1.default((cityBuild) => cityBuild.auto() || !(0, isHuman_1.default)(cityBuild.city().player(), game.clients)), new Effect_1.default((cityBuild) => cityBuild.cancel('unavailable'))), 
@@ -62,6 +62,8 @@ const register = (game) => {
         halve(attacker, attack);
         halve(defender, defence);
     })));
+    // After the deposits are placed, which is of the same priority.
+    (0, registerImprovements_1.default)(game);
 };
 exports.register = register;
 // The plugin loader imports each package for this side effect.

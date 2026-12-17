@@ -33,7 +33,16 @@ import registerNeeds, {
   NeedRow,
 } from '@civ-clone/strategic-resources/registerNeeds';
 import Factory from '@civ-clone/base-city-improvement-factory/Factory';
+import registerCampSites from '@civ-clone/strategic-resources/registerCampSites';
 import Game from '@civ-clone/core-game/Game';
+import {
+  Buffalo,
+  Furs,
+  Game as GameAnimals,
+  Ivory,
+  Pheasant,
+} from '@civ-clone/civ2-world/TerrainFeatures';
+import TerrainFeature from '@civ-clone/core-terrain-feature/TerrainFeature';
 import NuclearPlant from '@civ-clone/base-city-improvement-nuclearplant/NuclearPlant';
 import { defaultGame } from '@civ-clone/core-game/defaultGame';
 
@@ -68,9 +77,20 @@ export const civ2Needs: NeedRow[] = [
   [NuclearPlant, UraniumResource],
 ];
 
+/** Civilization II's animals a Camp can go by, besides horses. Not those at sea. */
+export const civ2Animals: (typeof TerrainFeature)[] = [
+  Buffalo,
+  Furs,
+  GameAnimals,
+  Ivory,
+  Pheasant,
+];
+
 /** The Strategic resources add-on with Civilization II's units and city improvements. */
-export const register = (game: Game): void =>
+export const register = (game: Game): void => {
   registerNeeds(game, 'strategic-resources-civ2', civ2Needs);
+  registerCampSites(game, 'strategic-resources-civ2', civ2Animals);
+};
 
 // The plugin loader imports each package for this side effect.
 register(defaultGame);

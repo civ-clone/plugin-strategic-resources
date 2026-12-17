@@ -29,6 +29,7 @@ import { depositSources } from '@civ-clone/base-strategic-resources/sources';
 import isBarbarian from '@civ-clone/base-civilization-barbarian/isBarbarian';
 import isHuman from '@civ-clone/base-difficulty/lib/isHuman';
 import placeDeposits from '@civ-clone/core-resource/place';
+import registerImprovements from './registerImprovements';
 import resourceAdditionalData from './additionalData';
 import { shownBy } from './shownBy';
 import { waitsForResource } from './registerNeeds';
@@ -63,8 +64,8 @@ export const register = (game: Game): void => {
   game.additionalData.register(...resourceAdditionalData(game));
 
   game.rules.register(
-    // With random numbers of their own, from the game's seed: the same game has the same deposits, and its starts and
-    //  everything after are as they'd be without them.
+    // With random numbers of their own, from the game's seed: the same game has the same deposits, and the rest of the
+    //  map is as it'd be without them.
     new WorldBuilt(
       'strategic-resources:world/built/place-deposits',
       new Low(),
@@ -83,8 +84,7 @@ export const register = (game: Game): void => {
         shownBy.some(
           ([Shown, AdvanceType]) =>
             Shown === ResourceType &&
-            (AdvanceType === null ||
-              game.playerResearch.getByPlayer(player).completed(AdvanceType))
+            game.playerResearch.getByPlayer(player).completed(AdvanceType)
         )
       )
     ),
@@ -146,6 +146,8 @@ export const register = (game: Game): void => {
       )
     )
   );
+  // After the deposits are placed, which is of the same priority.
+  registerImprovements(game);
 };
 
 // The plugin loader imports each package for this side effect.

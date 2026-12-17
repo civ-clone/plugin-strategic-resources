@@ -13,7 +13,7 @@ const neededBy = (game, ResourceType) => game.requirements
     target.id === (0, exports.conditionFor)(ResourceType)))
     .map(({ subject }) => subject);
 exports.neededBy = neededBy;
-/** The advance that shows `ResourceType`'s deposits, or `null` for one seen from the start. */
+/** The advance that shows `ResourceType`'s deposits, or `null` for a resource that isn't one of the add-on's. */
 const shownWith = (ResourceType) => { var _a, _b; return (_b = (_a = shownBy_1.shownBy.find(([Shown]) => Shown === ResourceType)) === null || _a === void 0 ? void 0 : _a[1]) !== null && _b !== void 0 ? _b : null; };
 exports.shownWith = shownWith;
 /** Whether learning `AdvanceType` can be what lets a player know `ResourceType`: it shows it, or allows what needs it. */
