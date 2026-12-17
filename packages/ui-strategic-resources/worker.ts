@@ -2,6 +2,7 @@ import {
   mayShow,
   neededBy,
   shownWith,
+  usersOf,
 } from '@civ-clone/strategic-resources/needs';
 import Advance from '@civ-clone/core-science/Advance';
 import Game from '@civ-clone/core-game/Game';
@@ -16,6 +17,7 @@ import { improvementFor } from '@civ-clone/strategic-resources/sites';
 import { contribute } from '@civ-clone/ui-worker-client/contributions';
 import { defaultGame } from '@civ-clone/core-game/defaultGame';
 import { deposits } from '@civ-clone/core-resource/Deposit';
+import { shortage } from './shortage';
 import { resourcesOf } from '@civ-clone/strategic-resources/additionalData';
 import {
   HorsesResource,
@@ -105,10 +107,18 @@ contribute('@civ-clone/ui-strategic-resources', {
         return now
           .filter(([resource]) => before?.has(resource) !== true)
           .map(
-            ([resource, { held, used }]) =>
+            ([resource, { held }]) =>
               new Notification(
                 'StrategicResources.short',
-                { resource, held, used },
+                shortage(
+                  resource,
+                  held,
+                  usersOf(
+                    defaultGame,
+                    player,
+                    strategicResources.find(({ name }) => name === resource)!
+                  )
+                ),
                 true
               )
           );
