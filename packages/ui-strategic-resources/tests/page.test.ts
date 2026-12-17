@@ -1,8 +1,19 @@
 import * as assert from 'assert';
 import { depositOf, holdingOf } from '../resourceData';
-import { SIZE, drawResource, pictures, spriteOf } from '../icons';
+import * as fs from 'fs';
+import * as path from 'path';
+import * as zlib from 'zlib';
+import {
+  SIZE,
+  depositSpecials,
+  depositSprite,
+  drawResource,
+  pictures,
+  spriteOf,
+} from '../icons';
 import { WAITING_FOR_RESOURCE } from '@civ-clone/strategic-resources/registerRules';
 import { conditionFor } from '@civ-clone/strategic-resources/needs';
+import { depositSources } from '@civ-clone/base-strategic-resources/sources';
 import i18next from 'i18next';
 import { strategicResources } from '@civ-clone/base-strategic-resources/Resources';
 
@@ -45,6 +56,82 @@ describe('ui-strategic-resources', () => {
 
     assert.strictEqual(new Set(names.map(spriteOf)).size, names.length);
   });
+
+  it('has a picture of each deposit for Civilization’s and Civilization II’s imported sets, the size of their specials', () => {
+    const root = path.join(__dirname, '..'),
+      page = fs.readFileSync(path.join(root, 'page.ts'), 'utf8');
+
+    assert.strictEqual(new Set(names.map(depositSprite)).size, names.length);
+    (
+      [
+        ['civ1', 15, 15],
+        ['civ2', 64, 32],
+      ] as const
+    ).forEach(([set, width, height]) => {
+      const listed = page.match(new RegExp(`\\b${set}: \\{([^}]*)\\}`))?.[1];
+
+      names.forEach((resource) => {
+        const file = resource.replace(/Resource$/, '').toLowerCase(),
+          png = fs.readFileSync(path.join(root, 'art', set, `${file}.png`)),
+          image = listed?.match(new RegExp(`${resource}: (\\w+),`))?.[1];
+
+        assert.deepStrictEqual(
+          [png.readUInt32BE(16), png.readUInt32BE(20)],
+          [width, height],
+          `${set}/${file}`
+        );
+        assert.ok(
+          page.includes(`import ${image} from './art/${set}/${file}.png';`),
+          `${set}/${file}`
+        );
+      });
+    });
+  });
+
+  it('draws nothing of Civilization II’s outside its tile, where the tiles beside it would cover it', () =>
+    names.forEach((resource) => {
+      const file = resource.replace(/Resource$/, '').toLowerCase(),
+        png = fs.readFileSync(
+          path.join(__dirname, '..', 'art', 'civ2', `${file}.png`)
+        ),
+        data: Buffer[] = [];
+
+      for (let at = 8; at < png.length; ) {
+        const length = png.readUInt32BE(at);
+
+        if (png.toString('ascii', at + 4, at + 8) === 'IDAT') {
+          data.push(png.subarray(at + 8, at + 8 + length));
+        }
+
+        at += 12 + length;
+      }
+
+      // RGBA, each row unfiltered, as `tools/writeSprite.js` writes it.
+      const raw = zlib.inflateSync(Buffer.concat(data)),
+        drawn = Array.from({ length: 64 * 32 }, (_, index) => [
+          index % 64,
+          Math.floor(index / 64),
+        ]).filter(([x, y]) => raw[y * (64 * 4 + 1) + 1 + x * 4 + 3] > 0);
+
+      assert.ok(drawn.length > 100, file);
+      assert.deepStrictEqual(
+        drawn.filter(
+          ([x, y]) =>
+            Math.abs(x + 0.5 - 32) / 32 + Math.abs(y + 0.5 - 16) / 16 > 1
+        ),
+        [],
+        file
+      );
+    }));
+
+  it('draws a deposit in place of each special it can lie on', () =>
+    depositSources.forEach(({ resource, features }) =>
+      assert.deepStrictEqual(
+        [...(depositSpecials[resource.name] ?? [])],
+        features.map(({ name }) => name),
+        resource.name
+      )
+    ));
 
   it('has words for each resource wherever the game names it', () => {
     const exists = (key: string, ns = 'default') =>
