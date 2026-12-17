@@ -1,5 +1,5 @@
 import * as assert from 'assert';
-import { depositOf, holdingOf } from '../resourceData';
+import { depositOf, holdingOf, stillNeeds } from '../resourceData';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as zlib from 'zlib';
@@ -124,6 +124,54 @@ describe('ui-strategic-resources', () => {
       );
     }));
 
+  it('has a Camp and an Oil Well for every pack, the size of its tiles', () => {
+    const root = path.join(__dirname, '..'),
+      page = fs.readFileSync(path.join(root, 'page.ts'), 'utf8');
+
+    (
+      [
+        ['civ1-pixelart', '', 32, 32],
+        ['hex-pixelart', 'hex/', 32, 36],
+        ['iso-pixelart', 'iso/', 64, 32],
+        ['civ1', 'civ1/', 16, 16],
+        ['civ2', 'civ2/', 64, 32],
+      ] as const
+    ).forEach(([pack, dir, width, height]) => {
+      const [, listed] =
+        page.match(
+          new RegExp(`\\b${pack}'?: \\{\\s*('improvements/camp'[^}]*)\\}`)
+        ) ?? [];
+
+      ['camp', 'oilwell'].forEach((name) => {
+        const png = fs.readFileSync(path.join(root, 'art', dir, `${name}.png`)),
+          image = listed?.match(
+            new RegExp(`'improvements/${name}': (\\w+),`)
+          )?.[1];
+
+        assert.deepStrictEqual(
+          [png.readUInt32BE(16), png.readUInt32BE(20)],
+          [width, height],
+          `${pack}: ${name}`
+        );
+        assert.ok(
+          page.includes(`import ${image} from './art/${dir}${name}.png';`),
+          `${pack}: ${name}`
+        );
+      });
+    });
+  });
+
+  it('has words for a Camp, an Oil Well and their orders', () =>
+    [
+      ...['Camp', 'OilWell'].flatMap((name) => [
+        [`Civilopedia.name.${name}`, 'default'],
+        [`Civilopedia.text.${name}`, 'default'],
+        [`Improvement.${name}.name`, 'world'],
+        [`Action.Build${name}.name`, 'unit'],
+      ]),
+      ['StrategicResources.needs', 'default'],
+    ].forEach(([key, ns]) => assert.ok(i18next.exists(key, { ns }), key)));
+
   it('draws a deposit in place of each special it can lie on', () =>
     depositSources.forEach(({ resource, features }) =>
       assert.deepStrictEqual(
@@ -172,6 +220,23 @@ describe('ui-strategic-resources', () => {
     assert.deepStrictEqual(
       depositOf({ deposit: { resource: 'IronResource', amount: 2 } }),
       { resource: 'IronResource', amount: 2 }
+    );
+
+    const iron = { resource: 'IronResource', amount: 2, needs: 'Mine' };
+
+    assert.strictEqual(stillNeeds({}), null);
+    assert.strictEqual(stillNeeds({ deposit: iron, improvements: [] }), 'Mine');
+    assert.strictEqual(
+      stillNeeds({ deposit: iron, city: null, improvements: [{ _: 'Road' }] }),
+      'Mine'
+    );
+    assert.strictEqual(
+      stillNeeds({ deposit: iron, improvements: [{ _: 'Mine' }] }),
+      null
+    );
+    assert.strictEqual(
+      stillNeeds({ deposit: iron, city: {}, improvements: [] }),
+      null
     );
 
     const player = {

@@ -3,42 +3,47 @@ import i18next from 'i18next';
 i18next.addResources('en', 'addon', {
   'strategic-resources.name': 'Strategic resources',
   'strategic-resources.description':
-    'Horses, iron, coal, oil and uranium lie in deposits on the map, most of them hidden until an advance shows them. A deposit in one of your cities’ areas is yours: many units and some buildings each use one for as long as they exist. With none free you can’t build more of them, and units you’re short for fight at half strength.',
+    'Horses, iron, coal, oil and uranium lie in deposits on the map, each hidden until an advance shows it. Build a Camp, a mine or an Oil Well on a deposit in one of your cities’ areas to supply you: many units and some buildings each use one for as long as they exist. With none free you can’t build more of them, and units you’re short for fight at half strength.',
 });
 
-// Each resource's name, its name within a sentence, where it's found, and when it can be seen.
+// Each resource's name, its name within a sentence, where it's found, the advance that shows it and what it needs.
 const names: {
-  [resource: string]: [string, string, string, string];
+  [resource: string]: [string, string, string, string, string];
 } = {
   HorsesResource: [
     'Horses',
     'horses',
     'plains and grassland',
-    'can be seen from the start',
+    'Horseback Riding',
+    'a Camp',
   ],
   IronResource: [
     'Iron',
     'iron',
     'hills and mountains',
-    'can be seen with Iron Working',
+    'Iron Working',
+    'a mine',
   ],
   CoalResource: [
     'Coal',
     'coal',
     'hills and in forest',
-    'can be seen with Steam Engine',
+    'Steam Engine',
+    'a mine',
   ],
   OilResource: [
     'Oil',
     'oil',
     'desert, swamp, tundra and ice',
-    'can be seen with Refining',
+    'Refining',
+    'an Oil Well',
   ],
   UraniumResource: [
     'Uranium',
     'uranium',
     'mountains, hills and tundra',
-    'can be seen with Atomic Theory',
+    'Atomic Theory',
+    'a mine',
   ],
 };
 
@@ -51,9 +56,16 @@ i18next.addResources('en', 'default', {
   'StrategicResources.used': 'In use',
   'StrategicResources.free': 'Free',
   'StrategicResources.short': 'Short by',
+  'StrategicResources.needs': 'Needs',
+  'Civilopedia.name.Camp': 'Camp',
+  'Civilopedia.text.Camp':
+    'A Camp can be built on horses once you have Horseback Riding, and from then on any other animals on land. It gives the tile 1 more food. One on horses supplies you with them; one on other animals supplies nothing. A Camp and irrigation can’t share a tile: building either replaces the other.',
+  'Civilopedia.name.OilWell': 'Oil Well',
+  'Civilopedia.text.OilWell':
+    'An Oil Well can be built on oil, whatever the terrain, once you can see it, with Refining. It supplies you with the oil and gives the tile 2 more production. It replaces any irrigation, mine or Camp on the tile.',
   ...Object.fromEntries(
     Object.entries(names).flatMap(
-      ([resource, [name, inSentence, on, seen]]) => [
+      ([resource, [name, inSentence, on, advance, improvement]]) => [
         [`Civilopedia.name.${resource}`, name],
         [`StrategicResources.inSentence.${resource}`, inSentence],
         // What a unit or an improvement that needs it says it requires.
@@ -63,7 +75,7 @@ i18next.addResources('en', 'default', {
         ],
         [
           `Civilopedia.text.${resource}`,
-          `A deposit of ${inSentence} is found on ${on}, and ${seen}, or with any advance that allows something that needs it. Whoever has the deposit in a city’s area, or within its borders where cities have them, holds what’s in it. Each unit or improvement that needs ${inSentence} uses one for as long as it exists: a city can start one only while there’s one free. A player who loses a deposit can be left short, and every unit of theirs that needs ${inSentence} then fights at half strength.`,
+          `A deposit of ${inSentence} is found on ${on}. It’s hidden until you have ${advance}, or any other advance that allows something needing it; from then its tile gives 1 more production. It supplies ${inSentence} once ${improvement} is on the tile, whatever the terrain, or a city is: a road isn’t enough. Whoever has the deposit in a city’s area, or within its borders where cities have them, holds what’s in it. Each unit or improvement that needs ${inSentence} uses one for as long as it exists: a city can start one only while there’s one free. A player who loses a deposit can be left short, and every unit of theirs that needs ${inSentence} then fights at half strength.`,
         ],
       ]
     )
@@ -75,6 +87,21 @@ i18next.addResources('en', 'default', {
   [`City.Build.Held.cannot-complete.${HELD}`]: 'Needs a free resource',
   [`City.Build.Held.purchase.${HELD}`]:
     '{{- item}} can’t be completed until you have one free of the resource it needs.',
+});
+
+i18next.addResources('en', 'unit', {
+  'Action.BuildCamp.name': 'Build a Camp',
+  'Action.BuildCamp.icon': 'C',
+  'Action.BuildOilWell.name': 'Build an Oil Well',
+  'Action.BuildOilWell.icon': 'O',
+  'Improvement.Camp.name': 'Camp',
+  'Improvement.OilWell.name': 'Oil Well',
+});
+
+// Each named where a tile's improvements are: the map's tooltip and the Civilopedia.
+i18next.addResources('en', 'world', {
+  'Improvement.Camp.name': 'Camp',
+  'Improvement.OilWell.name': 'Oil Well',
 });
 
 i18next.addResources('en', 'notification', {

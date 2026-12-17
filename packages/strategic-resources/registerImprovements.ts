@@ -39,6 +39,7 @@ import Removed from '@civ-clone/core-tile-improvement/Rules/Removed';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import TerrainChanged from '@civ-clone/core-world/Rules/TerrainChanged';
 import TerrainFeature from '@civ-clone/core-terrain-feature/TerrainFeature';
+import TerrainJobTiles from '@civ-clone/base-strategy-terrain-work/Rules/TerrainJobTiles';
 import TerrainJobs from '@civ-clone/base-strategy-terrain-work/Rules/TerrainJobs';
 import TerrainWorkSite, {
   isRouteJob,
@@ -407,6 +408,23 @@ export const registerImprovements = (game: Game): void => {
               },
             ];
           })
+      )
+    ),
+    // Every deposit a player holds is one to send them to, if it's beyond the tiles its cities work: within its borders
+    //  alone, say, where cities have them.
+    new TerrainJobTiles(
+      'strategic-resources:terrain-job-tiles/deposits',
+      new Effect((player: Player) =>
+        game
+          .extension(deposits)
+          .entries()
+          .filter(
+            (deposit) =>
+              !isWorked(game, deposit) &&
+              knownDeposit(game, deposit.tile(), player) !== null &&
+              holderOfDeposit(game, deposit) === player
+          )
+          .map((deposit) => deposit.tile())
       )
     ),
     // They leave a tile for what it's best for: they'd otherwise irrigate round a Camp, or clear it away, for ever.

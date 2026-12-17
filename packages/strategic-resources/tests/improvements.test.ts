@@ -20,9 +20,11 @@ import Refining from '@civ-clone/base-science-advance-refining/Refining';
 import Road from '@civ-clone/base-tile-improvement-road/Road';
 import SteamEngine from '@civ-clone/base-science-advance-steamengine/SteamEngine';
 import Terrain from '@civ-clone/core-terrain/Terrain';
+import TerrainJobTiles from '@civ-clone/base-strategy-terrain-work/Rules/TerrainJobTiles';
 import TerrainJobs from '@civ-clone/base-strategy-terrain-work/Rules/TerrainJobs';
 import Tile from '@civ-clone/core-world/Tile';
 import { depositSources } from '@civ-clone/base-strategic-resources/sources';
+import TileOwner, { tileOwners } from '@civ-clone/core-territory/TileOwner';
 import { deposits } from '@civ-clone/core-resource/Deposit';
 import { instance as pendingEffects } from '@civ-clone/core-pending-effect/PendingEffectRegistry';
 import { held } from '@civ-clone/core-resource/holdings';
@@ -333,6 +335,27 @@ const strategic = depositSources.flatMap(({ features }) => features);
       new Camp(tile, game.rules);
       assert.deepStrictEqual(jobs(), []);
       assert.ok(!may('irrigation'));
+    });
+
+    it('send a computer player to a deposit in its borders that no city of its works', async () => {
+      const { at, city, deposit, game, learn, player } = await setUp(
+          set,
+          Plains
+        ),
+        tile = at(2, 2),
+        sentTo = () => game.rules.process(TerrainJobTiles, player).flat(),
+        founded = city(at(7, 7));
+
+      deposit(tile, HorsesResource);
+      learn(HorsebackRiding);
+      // Nobody's, with nothing to say whose land is whose.
+      assert.ok(!sentTo().includes(tile));
+
+      game.extension(tileOwners).register(new TileOwner(tile, founded));
+      assert.ok(sentTo().includes(tile));
+
+      new Camp(tile, game.rules);
+      assert.ok(!sentTo().includes(tile));
     });
   })
 );

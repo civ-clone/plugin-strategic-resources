@@ -9,6 +9,7 @@ const AdditionalData_1 = __importDefault(require("@civ-clone/core-data-object/Ad
 const Player_1 = __importDefault(require("@civ-clone/core-player/Player"));
 const PlayerTile_1 = __importDefault(require("@civ-clone/core-player-world/PlayerTile"));
 const Deposit_1 = require("@civ-clone/core-resource/Deposit");
+const sites_1 = require("./sites");
 const Resources_1 = require("@civ-clone/base-strategic-resources/Resources");
 /** What a player has of each resource they know, in the order the resources come into use. */
 const resourcesOf = (game, player) => Object.fromEntries(Resources_1.strategicResources
@@ -30,10 +31,15 @@ exports.resourcesOf = resourcesOf;
  */
 const resourceAdditionalData = (game) => [
     new AdditionalData_1.default(PlayerTile_1.default, 'deposit', (playerTile) => {
+        var _a, _b;
         const deposit = game.extension(Deposit_1.deposits).getByTile(playerTile.tile());
         return deposit !== null &&
             (0, holdings_1.knows)(game, playerTile.player(), deposit.resource())
-            ? { resource: deposit.resource().name, amount: deposit.amount() }
+            ? {
+                resource: deposit.resource().name,
+                amount: deposit.amount(),
+                needs: (_b = (_a = (0, sites_1.neededFor)(deposit.resource())) === null || _a === void 0 ? void 0 : _a.name) !== null && _b !== void 0 ? _b : null,
+            }
             : null;
     }),
     new AdditionalData_1.default(Player_1.default, 'resources', (player) => (0, exports.resourcesOf)(game, player)),

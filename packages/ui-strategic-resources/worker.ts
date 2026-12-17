@@ -9,11 +9,19 @@ import Notification from '@civ-clone/ui-protocol/Notification';
 import Player from '@civ-clone/core-player/Player';
 import PlayerResearch from '@civ-clone/core-science/PlayerResearch';
 import Tile from '@civ-clone/core-world/Tile';
+import { Camp, OilWell } from '@civ-clone/strategic-resources/improvements';
+import HorsebackRiding from '@civ-clone/base-science-advance-horsebackriding/HorsebackRiding';
+import Refining from '@civ-clone/base-science-advance-refining/Refining';
+import { improvementFor } from '@civ-clone/strategic-resources/sites';
 import { contribute } from '@civ-clone/ui-worker-client/contributions';
 import { defaultGame } from '@civ-clone/core-game/defaultGame';
 import { deposits } from '@civ-clone/core-resource/Deposit';
 import { resourcesOf } from '@civ-clone/strategic-resources/additionalData';
-import { strategicResources } from '@civ-clone/base-strategic-resources/Resources';
+import {
+  HorsesResource,
+  OilResource,
+  strategicResources,
+} from '@civ-clone/base-strategic-resources/Resources';
 
 // The resources each player was short of when last told, so each shortage is told once, as it starts. Not saved, so a
 //  game loaded tells of those it has again, at its first turn's start.
@@ -25,7 +33,8 @@ const shortOf = new WeakMap<object, Set<string>>();
 //  - the deposits an advance shows its player go as they learn it;
 //  - a player is told as their turn starts when they've become short of a resource, as their units that need it then
 //    fight at half strength;
-//  - each resource has a page in the Civilopedia, linked to the advance that shows it and to all that needs it.
+//  - each resource has a page in the Civilopedia, linked to the advance that shows it, the improvement it needs and all
+//    that needs it; and the Camp and the Oil Well have theirs.
 contribute('@civ-clone/ui-strategic-resources', {
   playerKeys: ['resources'],
   tilesChangedBy: [
@@ -50,19 +59,34 @@ contribute('@civ-clone/ui-strategic-resources', {
           : [],
     ],
   ],
-  civilopedia: (game: Game) =>
-    strategicResources.map((ResourceType) => {
-      const shown = shownWith(ResourceType);
+  civilopedia: (game: Game) => [
+    ...strategicResources.map((ResourceType) => {
+      const shown = shownWith(ResourceType),
+        worked = improvementFor
+          .filter(([Type]) => Type === ResourceType)
+          .map(([, Improvement]) => Improvement);
 
       return {
         Item: ResourceType,
         kind: 'strategic-resource',
         links: [
           ...(shown === null ? [] : [shown]),
+          ...worked,
           ...neededBy(game, ResourceType),
         ],
       };
     }),
+    {
+      Item: Camp,
+      kind: 'tileImprovement',
+      links: [HorsebackRiding, HorsesResource],
+    },
+    {
+      Item: OilWell,
+      kind: 'tileImprovement',
+      links: [Refining, OilResource],
+    },
+  ],
   notifications: [
     [
       'player:turn-start',

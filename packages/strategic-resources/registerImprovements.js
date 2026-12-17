@@ -64,6 +64,7 @@ const Pillageable_1 = __importDefault(require("@civ-clone/base-unit-action-pilla
 const Production_1 = __importDefault(require("@civ-clone/base-terrain-yield-production/Production"));
 const Removed_1 = __importDefault(require("@civ-clone/core-tile-improvement/Rules/Removed"));
 const TerrainChanged_1 = __importDefault(require("@civ-clone/core-world/Rules/TerrainChanged"));
+const TerrainJobTiles_1 = __importDefault(require("@civ-clone/base-strategy-terrain-work/Rules/TerrainJobTiles"));
 const TerrainJobs_1 = __importDefault(require("@civ-clone/base-strategy-terrain-work/Rules/TerrainJobs"));
 const TerrainWorkSite_1 = __importStar(require("@civ-clone/base-strategy-terrain-work/Rules/TerrainWorkSite"));
 const Yield_1 = __importDefault(require("@civ-clone/core-world/Rules/Yield"));
@@ -218,6 +219,15 @@ const registerImprovements = (game) => {
             },
         ];
     }))), 
+    // Every deposit a player holds is one to send them to, if it's beyond the tiles its cities work: within its borders
+    //  alone, say, where cities have them.
+    new TerrainJobTiles_1.default('strategic-resources:terrain-job-tiles/deposits', new Effect_1.default((player) => game
+        .extension(Deposit_1.deposits)
+        .entries()
+        .filter((deposit) => !(0, sites_1.isWorked)(game, deposit) &&
+        (0, sites_1.knownDeposit)(game, deposit.tile(), player) !== null &&
+        (0, holdings_1.holderOfDeposit)(game, deposit) === player)
+        .map((deposit) => deposit.tile()))), 
     // They leave a tile for what it's best for: they'd otherwise irrigate round a Camp, or clear it away, for ever.
     new TerrainWorkSite_1.default('strategic-resources:terrain-work-site/keep-resources', new Effect_1.default((tile, player, job) => {
         var _a;

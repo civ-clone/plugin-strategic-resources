@@ -9,7 +9,7 @@ import {
   pictures,
   spriteOf,
 } from './icons';
-import { depositOf, holdingOf } from './resourceData';
+import { depositOf, holdingOf, stillNeeds } from './resourceData';
 import { GameScope } from '@civ-clone/ui-platform/lib/registry';
 import type { Player } from '@civ-clone/ui-protocol/types';
 import { TileMarkLook } from '@civ-clone/ui-client/lib/tileMarkLook';
@@ -29,7 +29,23 @@ import civ2Horses from './art/civ2/horses.png';
 import civ2Iron from './art/civ2/iron.png';
 import civ2Oil from './art/civ2/oil.png';
 import civ2Uranium from './art/civ2/uranium.png';
+import squareCamp from './art/camp.png';
+import squareOilWell from './art/oilwell.png';
+import hexCamp from './art/hex/camp.png';
+import hexOilWell from './art/hex/oilwell.png';
+import isoCamp from './art/iso/camp.png';
+import isoOilWell from './art/iso/oilwell.png';
+import civ1Camp from './art/civ1/camp.png';
+import civ1OilWell from './art/civ1/oilwell.png';
+import civ2Camp from './art/civ2/camp.png';
+import civ2OilWell from './art/civ2/oilwell.png';
 import { tileMarks } from '@civ-clone/ui-client/lib/tileMarks';
+import {
+  improvementIcon,
+  unitActionIcons,
+} from '@civ-clone/ui-assets/lib/unitActionIcon';
+import { improvementLooks } from '@civ-clone/ui-map/lib/improvementLooks';
+import { unitActionKeys } from '@civ-clone/ui-client/lib/unitActionKeys';
 import tooltip from '@civ-clone/ui-component-tooltip/Tooltip';
 
 /** The resources there are icons for, in the order they come into use. */
@@ -61,6 +77,39 @@ const art: { [pack: string]: { [resource: string]: string } } = {
   },
 };
 
+// The Camp and the Oil Well, a tile each, by the pack: drawn over the tile's land and what lies on it, as the pack's
+//  mine is (`tools/drawImprovements.js`, and `drawCiv1.js` and `drawCiv2.js` for the imported sets).
+const improvementArt: { [pack: string]: { [sprite: string]: string } } = {
+  'civ1-pixelart': {
+    'improvements/camp': squareCamp,
+    'improvements/oilwell': squareOilWell,
+  },
+  'hex-pixelart': {
+    'improvements/camp': hexCamp,
+    'improvements/oilwell': hexOilWell,
+  },
+  'iso-pixelart': {
+    'improvements/camp': isoCamp,
+    'improvements/oilwell': isoOilWell,
+  },
+  civ1: {
+    'improvements/camp': civ1Camp,
+    'improvements/oilwell': civ1OilWell,
+  },
+  civ2: {
+    'improvements/camp': civ2Camp,
+    'improvements/oilwell': civ2OilWell,
+  },
+};
+
+// The special each deposit is drawn as on the 3D map, besides its badge, as the game tells the map of none of them: not
+//  oil's, whose model is a derrick, which comes with an Oil Well; and there's none for uranium.
+const modelOf: { [resource: string]: string } = {
+  CoalResource: 'Coal',
+  HorsesResource: 'Horse',
+  IronResource: 'Iron',
+};
+
 // How a deposit of each is marked on the map: one look a resource, so the 3D map draws each once. A badge, or in a set
 //  with its picture (`art`), that.
 const looks: { [resource: string]: TileMarkLook } = Object.fromEntries(
@@ -73,6 +122,9 @@ const looks: { [resource: string]: TileMarkLook } = Object.fromEntries(
         name: depositSprite(resource),
         insteadOf: depositSpecials[resource] ?? [],
       },
+      ...(modelOf[resource] === undefined
+        ? {}
+        : { special: modelOf[resource] }),
     },
   ])
 );
@@ -142,6 +194,9 @@ export const resourcePill = (
  *  - a deposit the player knows of is marked on both maps with its resource's badge, in the tile's lower left, or with
  *    its picture over the tile on the 2D map in Civilization's and Civilization II's imported sets (beside a
  *    hut or another special it stays a badge), and named in the tile's tooltip with how much it has ("Iron: 3");
+ *    Until its improvement is there, the tooltip says which that is ("Needs: Mine");
+ *  - a Camp and an Oil Well have their sprites in every pack, their shapes on the 3D map, and their orders' pictures and
+ *    keys, C and O;
  *  - the top bar shows what they have of each resource, after the treasury;
  *  - each resource has a page in the Civilopedia, and its icon, drawn in code, in every pack.
  * A player is sent no deposit of a resource they don't know, so there's none here to hide.
@@ -160,7 +215,8 @@ export default (scope: GameScope): void => {
   scope.register(squareTooltipRows, 'strategic-resources', {
     order: 5,
     rows: (tile) => {
-      const deposit = depositOf(tile);
+      const deposit = depositOf(tile),
+        needs = stillNeeds(tile);
 
       return deposit === null
         ? []
@@ -169,6 +225,14 @@ export default (scope: GameScope): void => {
               resourceName(deposit.resource),
               t('StrategicResources.amount', { value: deposit.amount }),
             ],
+            ...(needs === null
+              ? []
+              : [
+                  [
+                    t('StrategicResources.needs'),
+                    t(`Improvement.${needs}.name`, { ns: 'world' }),
+                  ] as [string, string],
+                ]),
           ];
     },
   });
@@ -194,6 +258,38 @@ export default (scope: GameScope): void => {
       ])
     ),
   });
+
+  // Each in the workers' orders, with a key of its own and its improvement's picture.
+  scope.register(unitActionKeys, 'BuildCamp', { key: 'C' });
+  scope.register(unitActionKeys, 'BuildOilWell', { key: 'O' });
+  scope.register(
+    unitActionIcons,
+    'BuildCamp',
+    improvementIcon('improvements/camp')
+  );
+  scope.register(
+    unitActionIcons,
+    'BuildOilWell',
+    improvementIcon('improvements/oilwell')
+  );
+
+  scope.register(improvementLooks, 'Camp', {
+    like: 'Camp',
+    scale: 1,
+    takes: true,
+  });
+  scope.register(improvementLooks, 'OilWell', {
+    like: 'Derrick',
+    scale: 1,
+    takes: true,
+  });
+
+  Object.entries(improvementArt).forEach(([pack, sprites]) =>
+    scope.register(pluginArt, `strategic-resources-improvements-${pack}`, {
+      packs: [pack],
+      sprites,
+    })
+  );
 
   Object.entries(art).forEach(([pack, pictures]) =>
     scope.register(pluginArt, `strategic-resources-${pack}`, {
