@@ -192,7 +192,9 @@ const registerImprovements = (game) => {
     // The set says how long a mine takes only where it lets one be dug: elsewhere it would be there at once.
     jobTurns('BuildMine', BuildMine_1.default, exports.MINE_TURNS, new Criterion_1.default((unit) => !minedByTheSet(unit.tile().terrain()))), 
     // One takes the place of another, as a set's mine and irrigation do.
-    new Built_1.default('strategic-resources:tile-improvement/built/replace', new Priorities_1.Low(), new Criterion_1.default((tile, improvement) => isOneOf(improvement, exclusive)), new Effect_1.default((tile, improvement) => takeOffAll(tile, (other) => other.constructor !== improvement.constructor &&
+    new Built_1.default('strategic-resources:tile-improvement/built/replace', new Priorities_1.Low(), new Criterion_1.default((tile, improvement) => isOneOf(improvement, exclusive)), 
+    // Not one finished under a city, which comes off below: it leaves the city's own irrigation.
+    new Criterion_1.default((tile, improvement) => !isOneOf(improvement, ours) || game.cities.getByTile(tile) === null), new Effect_1.default((tile, improvement) => takeOffAll(tile, (other) => other.constructor !== improvement.constructor &&
         isOneOf(other, isOneOf(improvement, ours) ? exclusive : ours)))), 
     // A city founded on the tile while a worker was part way through one: it has no use for it.
     new Built_1.default('strategic-resources:tile-improvement/built/under-a-city', new Priorities_1.Low(), new Criterion_1.default((tile, improvement) => isOneOf(improvement, ours) && game.cities.getByTile(tile) !== null), new Effect_1.default((tile, improvement) => takeOff(tile, improvement))), new Created_1.default('strategic-resources:city/created/take-off-improvements', new Effect_1.default((city) => takeOffAll(city.tile(), (improvement) => isOneOf(improvement, ours)))), new Pillageable_1.default('strategic-resources:tile-improvement/pillageable', new Criterion_1.default((improvement) => isOneOf(improvement, ours)), new Effect_1.default(() => true)), 

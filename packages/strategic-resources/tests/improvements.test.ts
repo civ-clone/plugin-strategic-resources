@@ -395,11 +395,19 @@ const strategic = depositSources.flatMap(({ features }) => features);
         tile = at(5, 5);
 
       city(tile);
+
+      // The city's own irrigation, which a set gives where the land takes it, stays.
+      if (!names(tile).includes('Irrigation')) {
+        new Irrigation(tile, game.rules);
+      }
+
       new Camp(tile, game.rules);
       new OilWell(tile, game.rules);
       assert.deepStrictEqual(
-        names(tile).filter((name) => ['Camp', 'OilWell'].includes(name)),
-        []
+        names(tile).filter((name) =>
+          ['Camp', 'Irrigation', 'OilWell'].includes(name)
+        ),
+        ['Irrigation']
       );
     });
 

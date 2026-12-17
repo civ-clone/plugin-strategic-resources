@@ -309,6 +309,11 @@ export const registerImprovements = (game: Game): void => {
       new Criterion((tile: Tile, improvement: TileImprovement): boolean =>
         isOneOf(improvement, exclusive)
       ),
+      // Not one finished under a city, which comes off below: it leaves the city's own irrigation.
+      new Criterion(
+        (tile: Tile, improvement: TileImprovement): boolean =>
+          !isOneOf(improvement, ours) || game.cities.getByTile(tile) === null
+      ),
       new Effect((tile: Tile, improvement: TileImprovement): void =>
         takeOffAll(
           tile,
