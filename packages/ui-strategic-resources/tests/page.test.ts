@@ -15,6 +15,7 @@ import { WAITING_FOR_RESOURCE } from '@civ-clone/strategic-resources/registerRul
 import { conditionFor } from '@civ-clone/strategic-resources/needs';
 import { depositSources } from '@civ-clone/base-strategic-resources/sources';
 import i18next from 'i18next';
+import { shortage } from '../shortage';
 import {
   CoalResource,
   IronResource,
@@ -242,6 +243,46 @@ describe('ui-strategic-resources', () => {
         resource: 'IronResource',
       }),
       'Short of iron'
+    );
+  });
+
+  it('says what is short of a resource: units, buildings or both, one or more', () => {
+    const says = (resource: string, held: number, units = 0, buildings = 0) =>
+        ['title', 'body'].map((part) =>
+          i18next.t(`StrategicResources.short.${part}`, {
+            ...shortage(resource, held, { units, buildings }),
+            ns: 'notification',
+            skipOnVariables: false,
+          })
+        ),
+      fight = 'Until we find more, units that need it fight at half strength.',
+      build = 'Until we find more, we can’t build anything else that needs it.';
+
+    assert.deepStrictEqual(
+      [
+        says('HorsesResource', 0, 1),
+        says('HorsesResource', 1, 3),
+        says('CoalResource', 0, 0, 1),
+        says('CoalResource', 2, 1, 2),
+      ],
+      [
+        [
+          'Short of horses',
+          `We have 1 unit that needs horses, and hold none. ${fight}`,
+        ],
+        [
+          'Short of horses',
+          `We have 3 units that need horses, and hold only 1. ${fight}`,
+        ],
+        [
+          'Short of coal',
+          `We have 1 building that needs coal, and hold none. ${build}`,
+        ],
+        [
+          'Short of coal',
+          `We have 1 unit and 2 buildings that need coal, and hold only 2. ${fight}`,
+        ],
+      ]
     );
   });
 

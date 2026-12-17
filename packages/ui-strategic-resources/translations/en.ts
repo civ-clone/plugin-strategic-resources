@@ -104,9 +104,34 @@ i18next.addResources('en', 'world', {
   'Improvement.OilWell.name': 'Oil Well',
 });
 
+// The parts of the shortage notice, each with its own number.
+const resource =
+    '$t(StrategicResources.inSentence.{{resource}}, { "ns": "default" })',
+  part = (name: string, count: string): string =>
+    `$t(StrategicResources.short.${name}, { "count": ${count} })`,
+  units = part('units', '{{units}}'),
+  buildings = part('buildings', '{{buildings}}'),
+  held = part('held', '{{held}}'),
+  needs = (count: string): string => part('needs', count);
+
 i18next.addResources('en', 'notification', {
-  'StrategicResources.short.title':
-    'Short of $t(StrategicResources.inSentence.{{resource}}, { "ns": "default" })',
-  'StrategicResources.short.body':
-    'We have {{used, number}} in use that need $t(StrategicResources.inSentence.{{resource}}, { "ns": "default" }), and hold only {{held, number}}. Until we find more, any units that need it fight at half strength.',
+  'StrategicResources.short.title': `Short of ${resource}`,
+  'StrategicResources.short.units_one': '{{count, number}} unit',
+  'StrategicResources.short.units_other': '{{count, number}} units',
+  'StrategicResources.short.buildings_one': '{{count, number}} building',
+  'StrategicResources.short.buildings_other': '{{count, number}} buildings',
+  'StrategicResources.short.needs_one': `needs ${resource}`,
+  'StrategicResources.short.needs_other': `need ${resource}`,
+  'StrategicResources.short.held_zero': 'hold none',
+  'StrategicResources.short.held_one': 'hold only {{count, number}}',
+  'StrategicResources.short.held_other': 'hold only {{count, number}}',
+  'StrategicResources.short.body_units': `We have ${units} that ${needs(
+    '{{units}}'
+  )}, and ${held}. Until we find more, units that need it fight at half strength.`,
+  'StrategicResources.short.body_buildings': `We have ${buildings} that ${needs(
+    '{{buildings}}'
+  )}, and ${held}. Until we find more, we can’t build anything else that needs it.`,
+  'StrategicResources.short.body_both': `We have ${units} and ${buildings} that ${needs(
+    '2'
+  )}, and ${held}. Until we find more, units that need it fight at half strength.`,
 });

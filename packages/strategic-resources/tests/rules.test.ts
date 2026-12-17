@@ -5,7 +5,7 @@ import {
   HorsesResource,
   IronResource,
 } from '@civ-clone/base-strategic-resources/Resources';
-import { mayShow, neededBy } from '../needs';
+import { mayShow, neededBy, usersOf } from '../needs';
 import registerNeeds from '../registerNeeds';
 import { register, WAITING_FOR_RESOURCE } from '../registerRules';
 import AIClient from '@civ-clone/core-ai-client/AIClient';
@@ -263,6 +263,28 @@ describe("the add-on's rules", () => {
       ),
       [true, true, false]
     );
+  });
+
+  it('count the units and the buildings that use a resource apart', () => {
+    const { city, game, own, player, rival, unitOf } = setUp();
+
+    own(Rider);
+    own(HeavyRider);
+    own(Walker);
+    own(Smith);
+    own(Rider, rival);
+    // Anything a city has that uses one counts as a building.
+    (game as any).cityImprovements.getByCity = (of: any) =>
+      of === city ? [unitOf(Smith), unitOf(Walker)] : [];
+
+    assert.deepStrictEqual(usersOf(game, player, HorsesResource), {
+      units: 2,
+      buildings: 0,
+    });
+    assert.deepStrictEqual(usersOf(game, player, IronResource), {
+      units: 1,
+      buildings: 1,
+    });
   });
 
   it('tell each player only of the deposits and resources they know', () => {
