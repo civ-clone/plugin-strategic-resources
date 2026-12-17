@@ -255,8 +255,10 @@ describe('ui-strategic-resources', () => {
             skipOnVariables: false,
           })
         ),
-      fight = 'Until we find more, units that need it fight at half strength.',
-      build = 'Until we find more, we can’t build anything else that needs it.';
+      fight =
+        'Until we find more, units that need this resource fight at half strength.',
+      build =
+        'Until we find more, we can’t build anything else that needs this resource.';
 
     assert.deepStrictEqual(
       [

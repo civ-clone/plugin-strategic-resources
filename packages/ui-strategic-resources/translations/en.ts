@@ -127,11 +127,11 @@ i18next.addResources('en', 'notification', {
   'StrategicResources.short.held_other': 'hold only {{count, number}}',
   'StrategicResources.short.body_units': `We have ${units} that ${needs(
     '{{units}}'
-  )}, and ${held}. Until we find more, units that need it fight at half strength.`,
+  )}, and ${held}. Until we find more, units that need this resource fight at half strength.`,
   'StrategicResources.short.body_buildings': `We have ${buildings} that ${needs(
     '{{buildings}}'
-  )}, and ${held}. Until we find more, we can’t build anything else that needs it.`,
+  )}, and ${held}. Until we find more, we can’t build anything else that needs this resource.`,
   'StrategicResources.short.body_both': `We have ${units} and ${buildings} that ${needs(
     '2'
-  )}, and ${held}. Until we find more, units that need it fight at half strength.`,
+  )}, and ${held}. Until we find more, units that need this resource fight at half strength.`,
 });
