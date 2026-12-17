@@ -15,7 +15,12 @@ import { WAITING_FOR_RESOURCE } from '@civ-clone/strategic-resources/registerRul
 import { conditionFor } from '@civ-clone/strategic-resources/needs';
 import { depositSources } from '@civ-clone/base-strategic-resources/sources';
 import i18next from 'i18next';
-import { strategicResources } from '@civ-clone/base-strategic-resources/Resources';
+import {
+  CoalResource,
+  IronResource,
+  UraniumResource,
+  strategicResources,
+} from '@civ-clone/base-strategic-resources/Resources';
 
 const names = strategicResources.map(({ name }) => name);
 
@@ -123,6 +128,32 @@ describe('ui-strategic-resources', () => {
         file
       );
     }));
+
+  it('has a picture with a mine on it for each deposit a mine supplies, which its own would hide', () => {
+    const root = path.join(__dirname, '..'),
+      page = fs.readFileSync(path.join(root, 'page.ts'), 'utf8'),
+      listed = page.match(/const minedArt[^;]*;/)?.[0] ?? '';
+
+    ['civ1', 'civ2'].forEach((set) =>
+      [CoalResource, IronResource, UraniumResource].forEach(({ name }) => {
+        const file = name.replace(/Resource$/, '').toLowerCase(),
+          image = `${set}${name.replace(/Resource$/, '')}Mined`,
+          [plain, mined] = [file, `${file}mined`].map((picture) =>
+            fs.readFileSync(path.join(root, 'art', set, `${picture}.png`))
+          );
+
+        assert.deepStrictEqual(
+          [mined.readUInt32BE(16), mined.readUInt32BE(20)],
+          [plain.readUInt32BE(16), plain.readUInt32BE(20)]
+        );
+        assert.ok(!mined.equals(plain), `${set}/${file}`);
+        assert.ok(listed.includes(`${name}: ${image},`), image);
+        assert.ok(
+          page.includes(`import ${image} from './art/${set}/${file}mined.png';`)
+        );
+      })
+    );
+  });
 
   it('has a Camp and an Oil Well for every pack, the size of its tiles', () => {
     const root = path.join(__dirname, '..'),

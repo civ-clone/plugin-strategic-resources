@@ -4,6 +4,7 @@ import {
   VERSION,
   depositSpecials,
   depositSprite,
+  minedSprite,
   drawIcon,
   drawResource,
   pictures,
@@ -29,6 +30,12 @@ import civ2Horses from './art/civ2/horses.png';
 import civ2Iron from './art/civ2/iron.png';
 import civ2Oil from './art/civ2/oil.png';
 import civ2Uranium from './art/civ2/uranium.png';
+import civ1CoalMined from './art/civ1/coalmined.png';
+import civ1IronMined from './art/civ1/ironmined.png';
+import civ1UraniumMined from './art/civ1/uraniummined.png';
+import civ2CoalMined from './art/civ2/coalmined.png';
+import civ2IronMined from './art/civ2/ironmined.png';
+import civ2UraniumMined from './art/civ2/uraniummined.png';
 import squareCamp from './art/camp.png';
 import squareOilWell from './art/oilwell.png';
 import hexCamp from './art/hex/camp.png';
@@ -77,6 +84,20 @@ const art: { [pack: string]: { [resource: string]: string } } = {
   },
 };
 
+// The ones a mine supplies, with a mine on them.
+const minedArt: { [pack: string]: { [resource: string]: string } } = {
+  civ1: {
+    CoalResource: civ1CoalMined,
+    IronResource: civ1IronMined,
+    UraniumResource: civ1UraniumMined,
+  },
+  civ2: {
+    CoalResource: civ2CoalMined,
+    IronResource: civ2IronMined,
+    UraniumResource: civ2UraniumMined,
+  },
+};
+
 // The Camp and the Oil Well, a tile each, by the pack: drawn over the tile's land and what lies on it, as the pack's
 //  mine is (`tools/drawImprovements.js`, and `drawCiv1.js` and `drawCiv2.js` for the imported sets).
 const improvementArt: { [pack: string]: { [sprite: string]: string } } = {
@@ -111,23 +132,32 @@ const modelOf: { [resource: string]: string } = {
 };
 
 // How a deposit of each is marked on the map: one look a resource, so the 3D map draws each once. A badge, or in a set
-//  with its picture (`art`), that.
-const looks: { [resource: string]: TileMarkLook } = Object.fromEntries(
-  resources.map((resource) => [
-    resource,
-    {
-      id: `${spriteOf(resource)}-${VERSION}`,
-      draw: (context) => drawResource(context, resource),
-      sprite: {
-        name: depositSprite(resource),
-        insteadOf: depositSpecials[resource] ?? [],
+//  with its picture (`art`), that, with a mine on it once there's one there (`minedArt`).
+const looksWith = (
+  spriteFor: (resource: string) => string
+): { [resource: string]: TileMarkLook } =>
+  Object.fromEntries(
+    resources.map((resource) => [
+      resource,
+      {
+        id: `${spriteOf(resource)}-${VERSION}`,
+        draw: (context) => drawResource(context, resource),
+        sprite: {
+          name: spriteFor(resource),
+          insteadOf: depositSpecials[resource] ?? [],
+        },
+        ...(modelOf[resource] === undefined
+          ? {}
+          : { special: modelOf[resource] }),
       },
-      ...(modelOf[resource] === undefined
-        ? {}
-        : { special: modelOf[resource] }),
-    },
-  ])
-);
+    ])
+  );
+
+const looks = looksWith(depositSprite),
+  minedLooks = looksWith(minedSprite);
+
+const isMined = ({ improvements }: { improvements?: { _: string }[] }) =>
+  (improvements ?? []).some(({ _ }) => _ === 'Mine');
 
 const icon = (resource: string): HTMLElement => {
   const element = document.createElement('span'),
@@ -208,7 +238,11 @@ export default (scope: GameScope): void => {
     mark: (tile) => {
       const deposit = depositOf(tile);
 
-      return deposit === null ? null : looks[deposit.resource] ?? null;
+      return deposit === null
+        ? null
+        : (isMined(tile) && deposit.resource in minedArt.civ1
+            ? minedLooks
+            : looks)[deposit.resource] ?? null;
     },
   });
 
@@ -275,12 +309,12 @@ export default (scope: GameScope): void => {
 
   scope.register(improvementLooks, 'Camp', {
     like: 'Camp',
-    scale: 1,
+    scale: 1.5,
     takes: true,
   });
   scope.register(improvementLooks, 'OilWell', {
     like: 'Derrick',
-    scale: 1,
+    scale: 1.3,
     takes: true,
   });
 
@@ -294,12 +328,16 @@ export default (scope: GameScope): void => {
   Object.entries(art).forEach(([pack, pictures]) =>
     scope.register(pluginArt, `strategic-resources-${pack}`, {
       packs: [pack],
-      sprites: Object.fromEntries(
-        Object.entries(pictures).map(([resource, picture]) => [
+      sprites: Object.fromEntries([
+        ...Object.entries(pictures).map(([resource, picture]) => [
           depositSprite(resource),
           picture,
-        ])
-      ),
+        ]),
+        ...Object.entries(minedArt[pack]).map(([resource, picture]) => [
+          minedSprite(resource),
+          picture,
+        ]),
+      ]),
     })
   );
 };

@@ -31,12 +31,15 @@ resource for as long as they exist:
 - A Camp, an Oil Well, a mine and irrigation each take the place of another on the same tile. A Camp or an Oil Well can
   be pillaged, and goes when a city is founded on its tile.
 - Automated workers and computer players build all three, and leave a tile with a resource for its improvement.
+  With territory, a computer player's workers also go to deposits inside its borders that no city has in its area.
+- A Camp is Shift+C and an Oil Well Shift+O.
 - A city can't start something with none of its resource free. One finished with none free waits. A computer player's
   city, or one on Auto, builds something else instead.
 - A player using more than they hold is short: every unit of theirs that uses that resource fights at half strength.
   City improvements go on working. Barbarians need nothing.
 - A unit can't be upgraded to one whose resource isn't free.
-- You're told only of deposits of what you know: each is marked on the map, and its tile's tooltip says how much it has.
+- You're told only of deposits of what you know: each is marked on the map, and its tile's tooltip says how much it has, and
+  which improvement it still needs.
   The top bar says how much of each resource you have free, and you're told when you become short of one.
 
 ## Packages

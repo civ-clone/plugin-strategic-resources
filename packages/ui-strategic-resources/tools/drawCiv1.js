@@ -48,6 +48,31 @@ fs.mkdirSync(out, { recursive: true });
 const put = (name, rows, w, h = w) =>
   write(path.join(out, name + '.png'), P, rows, w, h);
 const res = (name, rows) => put(name, rows, 15);
+// A deposit a mine is on, so it can be told from one without: the same picture, the mine's way in over its corner.
+const ADIT = [
+  '..kkkk..',
+  '.kssssk.',
+  'kssbbssk',
+  'ksbkkbsk',
+  'ksbkkbsk',
+  'ksbkkbsk',
+  'kkkkkkkk',
+];
+const mined = (name, rows) => {
+  res(name, rows);
+  res(
+    `${name}mined`,
+    rows.map((row, y) =>
+      [...row]
+        .map((letter, x) => {
+          const over = ADIT[y - 8]?.[x] ?? '.';
+
+          return over === '.' ? letter : over;
+        })
+        .join('')
+    )
+  );
+};
 res('horses', [
   '...............',
   '..........k.k..',
@@ -65,7 +90,7 @@ res('horses', [
   'g..d...d...gg..',
   '...............',
 ]);
-res('iron', [
+mined('iron', [
   '...............',
   '...............',
   '.....wwwww.....',
@@ -82,7 +107,7 @@ res('iron', [
   '...............',
   '...............',
 ]);
-res('coal', [
+mined('coal', [
   '...............',
   '...............',
   '.....kkk.......',
@@ -117,7 +142,7 @@ res('oil', [
   '....kkkk.kk....',
   '...............',
 ]);
-res('uranium', [
+mined('uranium', [
   '...............',
   '......k........',
   '.....kLk.......',

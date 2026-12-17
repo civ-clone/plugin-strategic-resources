@@ -7,6 +7,41 @@ const { Art, R, smooth } = require('./shading');
 const out = path.join(__dirname, '..', 'art', 'civ2');
 fs.mkdirSync(out, { recursive: true });
 const f = (n) => path.join(out, n + '.png');
+// A deposit, and the same one with a mine on it, so the two can be told apart: the mine's way in, in front of it.
+const mined = (a, name) => {
+  a.diamond();
+  a.save(f(name));
+  a.poly(
+    [
+      [12, 14],
+      [24, 14],
+      [27, 25],
+      [10, 25],
+    ],
+    'rock',
+    (u, y) => 0.75 - u * 0.4 - (y - 14) * 0.015,
+    0.1
+  );
+  a.poly(
+    [
+      [15, 17],
+      [22, 17],
+      [22, 25],
+      [15, 25],
+    ],
+    'dark',
+    () => 0.05
+  );
+  a.line(14, 17, 14, 25, ['#c79f67', '#9f731f', '#8b5f17']);
+  a.line(15, 17, 15, 25, '#4b2b0b');
+  a.line(22, 17, 22, 25, ['#af8327', '#8b5f17']);
+  a.line(23, 17, 23, 25, '#4b2b0b');
+  a.line(12, 15, 25, 15, ['#c79f67', '#af8327', '#8b5f17']);
+  a.line(12, 16, 25, 16, '#6b3f13');
+  a.line(17, 24, 17, 26, '#979797').line(20, 24, 20, 26, '#979797');
+  a.diamond();
+  a.save(f(`${name}mined`));
+};
 {
   // Two horses, one behind the other.
   const a = new Art(64, 32);
@@ -101,8 +136,7 @@ const f = (n) => path.join(out, n + '.png');
   bar(18, 15);
   bar(33, 15);
   bar(25.5, 8);
-  a.diamond();
-  a.save(f('iron'));
+  mined(a, 'iron');
 }
 {
   // Coal: a pit's cart, heaped.
@@ -161,8 +195,7 @@ const f = (n) => path.join(out, n + '.png');
       0.04
     );
   });
-  a.diamond();
-  a.save(f('coal'));
+  mined(a, 'coal');
 }
 {
   // Oil: a seep, welling up black out of the ground. The derrick comes with an Oil Well.
@@ -240,8 +273,7 @@ const f = (n) => path.join(out, n + '.png');
   c(28, 2, 6, 20, 0.5);
   c(41, 13, 4, 9, 1);
   c(20, 16, 3, 6, -0.5);
-  a.diamond();
-  a.save(f('uranium'));
+  mined(a, 'uranium');
 }
 // Rails between posts, for a Camp, its near side lit and its foot in shade.
 const rails = (a, points) =>
