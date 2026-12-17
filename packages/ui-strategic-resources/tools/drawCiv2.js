@@ -16,7 +16,7 @@ const f = (n) => path.join(out, n + '.png');
     const at = (x, y) => [X + x * S, Y + y * S],
       line = (x1, y1, x2, y2, colour) =>
         a.line(...at(x1, y1), ...at(x2, y2), colour),
-      dark = c === 'grey' ? 0.1 : 0;
+      dark = c === 'grey' ? 0.1 : 0.15;
     [
       [4, 12, 3, 20],
       [7, 13, 8, 20],
@@ -48,10 +48,10 @@ const f = (n) => path.join(out, n + '.png');
     line(1, 7, -0.5, 14, mane);
     line(2, 7, 0.5, 13, mane);
   };
-  horse(24, 3, 'horse', '#131313');
-  a.shadow(36, 19.5, 9, 1.4);
-  horse(17, 9, 'grey', '#434343');
-  a.shadow(26, 25, 9, 1.4);
+  horse(25, 3, 'brown', '#0b0b0b');
+  a.shadow(37, 19.5, 9, 1.4);
+  horse(15.5, 8.5, 'grey', '#434343');
+  a.shadow(25, 24.5, 8, 1.2);
   a.diamond();
   a.save(f('horses'));
 }
