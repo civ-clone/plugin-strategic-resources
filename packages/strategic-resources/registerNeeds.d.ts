@@ -10,7 +10,15 @@ export type NeedRow = [Item: IConstructor, ResourceType: typeof Resource];
  *  and one finished with none free waits. A player knows a resource once their advances allow anything that needs it, as
  *  well as by what the add-on says. `owner` starts each rule's id.
  */
-export declare const registerNeeds: (game: Game, owner: string, rows: NeedRow[]) => void;
+export declare const registerNeeds: (
+  game: Game,
+  owner: string,
+  rows: NeedRow[]
+) => void;
 /** Whether what `cityBuild` would build has to wait for a resource. */
-export declare const waitsForResource: (game: Game, cityBuild: CityBuild, Item: Buildable) => boolean;
+export declare const waitsForResource: (
+  game: Game,
+  cityBuild: CityBuild,
+  Item: Buildable
+) => boolean;
 export default registerNeeds;
