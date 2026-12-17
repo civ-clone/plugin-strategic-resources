@@ -144,7 +144,7 @@ class Art {
     );
     return this;
   }
-  // Nothing beside the tile's lower half, nor outside a diamond tile at all where `tile`.
+  // A tile's: nothing outside the diamond, as the tiles beside it are there.
   diamond() {
     for (let y = 0; y < this.h; y++)
       for (let x = 0; x < this.w; x++)

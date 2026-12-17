@@ -140,7 +140,8 @@ export const resourcePill = (
 /**
  * Strategic resources' page part, in a game that has the add-on:
  *  - a deposit the player knows of is marked on both maps with its resource's badge, in the tile's lower left, or with
- *    its picture over the tile on the 2D map in Civilization's and Civilization II's imported sets, and named in the tile's tooltip with how much it has ("Iron: 3");
+ *    its picture over the tile on the 2D map in Civilization's and Civilization II's imported sets (beside a
+ *    hut or another special it stays a badge), and named in the tile's tooltip with how much it has ("Iron: 3");
  *  - the top bar shows what they have of each resource, after the treasury;
  *  - each resource has a page in the Civilopedia, and its icon, drawn in code, in every pack.
  * A player is sent no deposit of a resource they don't know, so there's none here to hide.

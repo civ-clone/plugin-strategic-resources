@@ -2,6 +2,7 @@ import * as assert from 'assert';
 import { depositOf, holdingOf } from '../resourceData';
 import * as fs from 'fs';
 import * as path from 'path';
+import * as zlib from 'zlib';
 import {
   SIZE,
   depositSpecials,
@@ -86,6 +87,42 @@ describe('ui-strategic-resources', () => {
       });
     });
   });
+
+  it('draws nothing of Civilization II’s outside its tile, where the tiles beside it would cover it', () =>
+    names.forEach((resource) => {
+      const file = resource.replace(/Resource$/, '').toLowerCase(),
+        png = fs.readFileSync(
+          path.join(__dirname, '..', 'art', 'civ2', `${file}.png`)
+        ),
+        data: Buffer[] = [];
+
+      for (let at = 8; at < png.length; ) {
+        const length = png.readUInt32BE(at);
+
+        if (png.toString('ascii', at + 4, at + 8) === 'IDAT') {
+          data.push(png.subarray(at + 8, at + 8 + length));
+        }
+
+        at += 12 + length;
+      }
+
+      // RGBA, each row unfiltered, as `tools/writeSprite.js` writes it.
+      const raw = zlib.inflateSync(Buffer.concat(data)),
+        drawn = Array.from({ length: 64 * 32 }, (_, index) => [
+          index % 64,
+          Math.floor(index / 64),
+        ]).filter(([x, y]) => raw[y * (64 * 4 + 1) + 1 + x * 4 + 3] > 0);
+
+      assert.ok(drawn.length > 100, file);
+      assert.deepStrictEqual(
+        drawn.filter(
+          ([x, y]) =>
+            Math.abs(x + 0.5 - 32) / 32 + Math.abs(y + 0.5 - 16) / 16 > 1
+        ),
+        [],
+        file
+      );
+    }));
 
   it('draws a deposit in place of each special it can lie on', () =>
     depositSources.forEach(({ resource, features }) =>
