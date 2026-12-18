@@ -153,9 +153,23 @@ export const drawIcon = (resource: string): HTMLCanvasElement => {
   return canvas;
 };
 
-/** The name of a deposit's picture over its whole tile, in the sets that have one (`page.ts`), by its resource's class name. */
+/** The name of a deposit's picture over its whole tile, in the packs it's drawn for (`page.ts`), by its resource's class name. */
 export const depositSprite = (resource: string): string =>
   `terrain/deposit${resource.replace(/Resource$/, '').toLowerCase()}`;
+
+// The special of a pack's own that's a picture of the deposit as it is, for a pack this package has none for. Not oil's, a
+//  derrick, which comes with an Oil Well; and no pack has uranium.
+const packSprite: { [resource: string]: string } = {
+  CoalResource: 'terrain/coal',
+  HorsesResource: 'terrain/horse',
+  IronResource: 'terrain/iron',
+};
+
+/** The sprites a deposit may be drawn with, by its resource's class name: the first a pack has is the one. */
+export const depositSprites = (resource: string): string[] => [
+  depositSprite(resource),
+  ...(resource in packSprite ? [packSprite[resource]] : []),
+];
 
 /** The same picture with the mine that supplies it, as the picture would cover the pack's own mine. */
 export const minedSprite = (resource: string): string =>
