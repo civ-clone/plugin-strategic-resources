@@ -52,8 +52,10 @@ lend each other resources:
   on.
 - What's borrowed counts from the moment it's agreed, even for a player who doesn't know the resource. It shows them no
   deposits.
-- It goes back after 30 of the lender's turns, or sooner if the lender's deposits no longer cover what they lend: the
-  newest loan ends first, and nobody is blamed.
+- It goes back after as many of the lender's turns as agreements run for, 30 unless the rule set says otherwise.
+- It goes back sooner if the lender's deposits no longer cover what they lend: the newest loan ends first, and nobody is
+  blamed. It also does if the two go to war, if either is defeated or breaks the agreement off, or if anything else on the
+  same agreement isn't given.
 
 ## Packages
 

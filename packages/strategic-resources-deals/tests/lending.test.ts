@@ -193,6 +193,17 @@ describe('lending a resource', () => {
     assert.strictEqual(worth(b), 2 * 8 + 1);
   });
 
+  it('is worth less to a player who has some already', async () => {
+    const { a, b, game, knowing, lent, others } = setUp([6]),
+      worth = () =>
+        valueOf(new ResourceTerm(a, b, HorsesResource, 3), b, game.rules) / 30;
+
+    knowing.add(b);
+    others.set(b, 2);
+    await lent(a, b, 1);
+    assert.strictEqual(worth(), 1 * 8 + 2);
+  });
+
   it('goes back after 30 of the lender’s turns', async () => {
     const { a, b, game, has, lent } = setUp([2]);
 
