@@ -7,6 +7,7 @@ import {
 import { ResourceKnown, ResourceNeed } from '@civ-clone/core-resource/Rules';
 import { borrowedBy, lentBy, spare } from '../lending';
 import Agreement, { agreements } from '@civ-clone/core-agreement/Agreement';
+import Civilization from '@civ-clone/core-civilization/Civilization';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Deal from '@civ-clone/core-deal/Deal';
 import Effect from '@civ-clone/core-rule/Effect';
@@ -19,10 +20,16 @@ import { carryOut } from '@civ-clone/core-deal/carryOut';
 import { checkDeal } from '@civ-clone/core-deal/settle';
 import { choicesOf } from '@civ-clone/core-deal/terms';
 import { held } from '@civ-clone/core-resource/holdings';
+import { hydrate } from '@civ-clone/core-save-game/hydrate';
+import { registerClasses } from '@civ-clone/core-save-game/registerClasses';
+import { save } from '@civ-clone/core-save-game/save';
+import { strategicResources } from '@civ-clone/base-strategic-resources/Resources';
 import register from '../registerRules';
 import { register as registerAgreements } from '@civ-clone/core-agreement/registerRules';
 
 class Rider {}
+class Greek extends Civilization {}
+class English extends Civilization {}
 
 describe('lending a resource', () => {
   // `a` holds and knows horses: one deposit for each amount, and as many riders as `riders`. `b` and `c` have nothing,
@@ -180,5 +187,45 @@ describe('lending a resource', () => {
         .map((agreement: Agreement) => agreement.other()),
       [b]
     );
+  });
+
+  it('is still lent after a save', () => {
+    const newGame = () => {
+        const game = new Game();
+
+        registerClasses(game);
+        game.classes.register(Greek, English, ...strategicResources);
+        game.engine.registerPlugins({ '@civ-clone/core-save-game': 'test' });
+        registerAgreements(game);
+        register(game);
+
+        return game;
+      },
+      game = newGame(),
+      loaded = newGame(),
+      [a, b] = [Greek, English].map((Nation) => {
+        const player = new Player(game.rules);
+
+        player.setCivilization(new Nation());
+        game.players.register(player);
+
+        return player;
+      });
+
+    game
+      .extension(agreements)
+      .register(
+        new Agreement(a, b, [new ResourceTerm(a, b, IronResource, 2)], 30, 1)
+      );
+    hydrate(JSON.parse(JSON.stringify(save(game))), loaded);
+
+    const [agreement] = loaded.extension(agreements).entries(),
+      [from, to] = agreement.players();
+
+    assert.deepStrictEqual(
+      [held(loaded, from, IronResource), held(loaded, to, IronResource)],
+      [-2, 2]
+    );
+    assert.strictEqual(held(loaded, to, HorsesResource), 0);
   });
 });
