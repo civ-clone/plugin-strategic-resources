@@ -1,0 +1,184 @@
+import * as assert from 'assert';
+import Deposit, { deposits } from '@civ-clone/core-resource/Deposit';
+import {
+  HorsesResource,
+  IronResource,
+} from '@civ-clone/base-strategic-resources/Resources';
+import { ResourceKnown, ResourceNeed } from '@civ-clone/core-resource/Rules';
+import { borrowedBy, lentBy, spare } from '../lending';
+import Agreement, { agreements } from '@civ-clone/core-agreement/Agreement';
+import Criterion from '@civ-clone/core-rule/Criterion';
+import Deal from '@civ-clone/core-deal/Deal';
+import Effect from '@civ-clone/core-rule/Effect';
+import Game from '@civ-clone/core-game/Game';
+import Player from '@civ-clone/core-player/Player';
+import ResourceTerm from '../ResourceTerm';
+import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
+import { brokenAgreements } from '@civ-clone/core-agreement/BrokenAgreement';
+import { carryOut } from '@civ-clone/core-deal/carryOut';
+import { checkDeal } from '@civ-clone/core-deal/settle';
+import { choicesOf } from '@civ-clone/core-deal/terms';
+import { held } from '@civ-clone/core-resource/holdings';
+import register from '../registerRules';
+import { register as registerAgreements } from '@civ-clone/core-agreement/registerRules';
+
+class Rider {}
+
+describe('lending a resource', () => {
+  // `a` holds and knows horses: one deposit for each amount, and as many riders as `riders`. `b` and `c` have nothing,
+  //  and don't know what a horse is.
+  const setUp = (amounts: number[], riders = 0) => {
+    const game = new Game(),
+      [a, b, c] = [1, 2, 3].map(() => new Player(game.rules)),
+      tiles = amounts.map((_, x) => ({
+        x: () => x,
+        y: () => 0,
+        distanceFrom: () => 0,
+      })),
+      city = {
+        destroyed: () => false,
+        player: () => a,
+        tile: () => tiles[0],
+        tiles: () => tiles,
+      },
+      found = tiles.map(
+        (tile, i) => new Deposit(tile as any, HorsesResource, amounts[i])
+      );
+
+    Object.assign(game as any, {
+      cities: {
+        entries: () => [city],
+        getByPlayer: (player: Player) => (player === a ? [city] : []),
+      },
+      cityImprovements: { getByCity: () => [] },
+      units: {
+        getByPlayer: (player: Player) =>
+          player === a ? Array.from({ length: riders }, () => new Rider()) : [],
+      },
+      workedTiles: { getByTile: () => null },
+    });
+    game.extension(deposits).register(...found);
+    game.rules.register(
+      new ResourceKnown(new Effect((player: Player) => player === a)),
+      new ResourceNeed(
+        new Criterion((Item: unknown) => Item === Rider),
+        new Effect((): any => [[HorsesResource, 1]])
+      )
+    );
+    registerAgreements(game);
+    register(game);
+
+    const lend = (
+      from: Player,
+      to: Player,
+      amount: number,
+      Type = HorsesResource
+    ) => new Deal(from, to, new ResourceTerm(from, to, Type, amount));
+
+    return {
+      a,
+      b,
+      c,
+      found,
+      game,
+      has: (...players: Player[]) =>
+        players.map((player) => held(game, player, HorsesResource)),
+      lend,
+      lent: async (from: Player, to: Player, amount: number) => {
+        const deal = lend(from, to, amount);
+
+        assert.strictEqual(checkDeal(deal, game.rules), null);
+        await carryOut(deal, game.rules);
+      },
+      valid: (from: Player, to: Player, amount: number, Type?: any) =>
+        checkDeal(lend(from, to, amount, Type), game.rules) === null,
+    };
+  };
+
+  it('counts for the borrower at once, known or not, and against the lender', async () => {
+    const { a, b, game, has, lent } = setUp([3]);
+
+    await lent(a, b, 2);
+
+    assert.deepStrictEqual(has(a, b), [1, 2]);
+    assert.deepStrictEqual(
+      [lentBy(game, a, HorsesResource), borrowedBy(game, b, HorsesResource)],
+      [2, 2]
+    );
+  });
+
+  it('can be only what the lender has spare: not what they use, lend already or borrow', async () => {
+    const { a, b, c, game, lent, valid } = setUp([2, 2], 1);
+
+    assert.deepStrictEqual([valid(a, b, 3), valid(a, b, 4)], [true, false]);
+    await lent(a, b, 2);
+    assert.strictEqual(spare(game, a, HorsesResource), 1);
+    assert.deepStrictEqual([valid(a, c, 1), valid(a, c, 2)], [true, false]);
+    assert.strictEqual(valid(b, c, 1), false);
+    assert.strictEqual(valid(a, b, 1, IronResource), false);
+    [0, -1, 0.5, NaN].forEach((amount) =>
+      assert.strictEqual(valid(a, c, amount), false)
+    );
+  });
+
+  it('is offered as all that could be spared of each resource', () => {
+    const { a, b, game } = setUp([2, 2], 1);
+
+    assert.deepStrictEqual(
+      (choicesOf(a, b, ResourceTerm, game.rules) as ResourceTerm[]).map(
+        (term) => [term.resource(), term.amount()]
+      ),
+      [[HorsesResource, 3]]
+    );
+    assert.deepStrictEqual(choicesOf(b, a, ResourceTerm, game.rules), []);
+  });
+
+  it('goes on a deal once for each resource', () => {
+    const { a, b, game } = setUp([4]),
+      horses = () => new ResourceTerm(a, b, HorsesResource, 2);
+
+    assert.strictEqual(
+      checkDeal(new Deal(a, b, horses(), horses()), game.rules)?.reason,
+      'repeated'
+    );
+  });
+
+  it('goes back after 30 of the lender’s turns', async () => {
+    const { a, b, game, has, lent } = setUp([2]);
+
+    await lent(a, b, 1);
+
+    for (let turn = 1; turn < 30; turn++) {
+      game.rules.process(TurnStart, a);
+      game.rules.process(TurnStart, b);
+    }
+
+    assert.deepStrictEqual(has(a, b), [1, 1]);
+    game.rules.process(TurnStart, a);
+    assert.deepStrictEqual(has(a, b), [2, 0]);
+  });
+
+  it('ends newest first, with nobody blamed, when the lender’s deposits no longer cover it', async () => {
+    const { a, b, c, found, game, has, lent } = setUp([1, 1]);
+
+    await lent(a, b, 1);
+    await lent(a, c, 1);
+    game.extension(deposits).unregister(found[1]);
+
+    // The borrowers have it until the lender's turn.
+    assert.deepStrictEqual(has(a, b, c), [-1, 1, 1]);
+    game.rules.process(TurnStart, a);
+    assert.deepStrictEqual(has(a, b, c), [0, 1, 0]);
+    assert.deepStrictEqual(game.extension(brokenAgreements).entries(), []);
+
+    // A lender who still covers what they lend keeps it, however much they use themselves.
+    game.rules.process(TurnStart, a);
+    assert.deepStrictEqual(
+      game
+        .extension(agreements)
+        .entries()
+        .map((agreement: Agreement) => agreement.other()),
+      [b]
+    );
+  });
+});
