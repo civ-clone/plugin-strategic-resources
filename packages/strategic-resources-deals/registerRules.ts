@@ -13,6 +13,8 @@ import Term from '@civ-clone/core-deal/Term';
 import TermChoices from '@civ-clone/core-deal/Rules/TermChoices';
 import TermInRules from '@civ-clone/core-deal/Rules/TermInRules';
 import TermValid from '@civ-clone/core-deal/Rules/TermValid';
+import TermValue from '@civ-clone/core-deal/Rules/TermValue';
+import valueTo from './value';
 import { defaultGame } from '@civ-clone/core-game/defaultGame';
 import { strategicResources } from '@civ-clone/base-strategic-resources/Resources';
 import { supplied } from '@civ-clone/core-resource/holdings';
@@ -58,6 +60,13 @@ export const register = (game: Game): void => {
           amount <= spare(game, lent.from(), lent.resource())
         );
       })
+    ),
+    new TermValue(
+      'strategic-resources-deals:value',
+      termIs(ResourceTerm),
+      new Effect((term: Term, player: Player): number =>
+        valueTo(game, term as ResourceTerm, player)
+      )
     ),
     new ResourceLent(
       'strategic-resources-deals:lent',

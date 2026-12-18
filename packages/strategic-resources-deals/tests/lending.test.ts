@@ -18,7 +18,7 @@ import TurnStart from '@civ-clone/core-player/Rules/TurnStart';
 import { brokenAgreements } from '@civ-clone/core-agreement/BrokenAgreement';
 import { carryOut } from '@civ-clone/core-deal/carryOut';
 import { checkDeal } from '@civ-clone/core-deal/settle';
-import { choicesOf } from '@civ-clone/core-deal/terms';
+import { choicesOf, valueOf } from '@civ-clone/core-deal/terms';
 import { held } from '@civ-clone/core-resource/holdings';
 import { hydrate } from '@civ-clone/core-save-game/hydrate';
 import { registerClasses } from '@civ-clone/core-save-game/registerClasses';
@@ -37,6 +37,9 @@ describe('lending a resource', () => {
   const setUp = (amounts: number[], riders = 0) => {
     const game = new Game(),
       [a, b, c] = [1, 2, 3].map(() => new Player(game.rules)),
+      knowing = new Set([a]),
+      // Who has riders besides `a`.
+      others = new Map<Player, number>(),
       tiles = amounts.map((_, x) => ({
         x: () => x,
         y: () => 0,
@@ -60,13 +63,16 @@ describe('lending a resource', () => {
       cityImprovements: { getByCity: () => [] },
       units: {
         getByPlayer: (player: Player) =>
-          player === a ? Array.from({ length: riders }, () => new Rider()) : [],
+          Array.from(
+            { length: player === a ? riders : others.get(player) ?? 0 },
+            () => new Rider()
+          ),
       },
       workedTiles: { getByTile: () => null },
     });
     game.extension(deposits).register(...found);
     game.rules.register(
-      new ResourceKnown(new Effect((player: Player) => player === a)),
+      new ResourceKnown(new Effect((player: Player) => knowing.has(player))),
       new ResourceNeed(
         new Criterion((Item: unknown) => Item === Rider),
         new Effect((): any => [[HorsesResource, 1]])
@@ -88,6 +94,8 @@ describe('lending a resource', () => {
       c,
       found,
       game,
+      knowing,
+      others,
       has: (...players: Player[]) =>
         players.map((player) => held(game, player, HorsesResource)),
       lend,
@@ -148,6 +156,41 @@ describe('lending a resource', () => {
       checkDeal(new Deal(a, b, horses(), horses()), game.rules)?.reason,
       'repeated'
     );
+  });
+
+  it('is counted for each resource apart', async () => {
+    const { a, b, game, lent } = setUp([3]);
+
+    game
+      .extension(agreements)
+      .register(
+        new Agreement(a, b, [new ResourceTerm(a, b, IronResource, 1)], 30, 1)
+      );
+    await lent(a, b, 2);
+    assert.deepStrictEqual(
+      [HorsesResource, IronResource].map((Type) => [
+        lentBy(game, a, Type),
+        borrowedBy(game, b, Type),
+      ]),
+      [
+        [2, 2],
+        [1, 1],
+      ]
+    );
+  });
+
+  it('is worth the most to a player short of it, and nothing to one who doesn’t know it', () => {
+    const { a, b, game, knowing, others } = setUp([6]),
+      worth = (player: Player) =>
+        valueOf(new ResourceTerm(a, b, HorsesResource, 3), player, game.rules) /
+        30;
+
+    assert.deepStrictEqual([worth(a), worth(b)], [-3, 0]);
+    knowing.add(b);
+    // One to build with, and two over.
+    assert.strictEqual(worth(b), 4 + 2);
+    others.set(b, 2);
+    assert.strictEqual(worth(b), 2 * 8 + 1);
   });
 
   it('goes back after 30 of the lender’s turns', async () => {
