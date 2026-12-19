@@ -45,12 +45,25 @@ resource for as long as they exist:
   has, and which improvement it still needs. V, or Options, shows an icon on each as well, to find them all by.
   The top bar says how much of each resource you have free, and you're told when you become short of one.
 
+With agreements ([`core-agreement`](https://github.com/civ-clone/core-agreement), which the Deals add-on brings), players can
+lend each other resources:
+
+- A player can lend what their own deposits supply, less what they use and lend already. What they borrow can't be lent
+  on.
+- What's borrowed counts from the moment it's agreed, even for a player who doesn't know the resource. It shows them no
+  deposits.
+- It goes back after as many of the lender's turns as agreements run for, 30 unless the rule set says otherwise.
+- It goes back sooner if the lender's deposits no longer cover what they lend: the newest loan ends first, and nobody is
+  blamed. It also does if the two go to war, if either is defeated or breaks the agreement off, or if anything else on the
+  same agreement isn't given.
+
 ## Packages
 
 | Package                                                | What it is                                                                          |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------- |
 | `strategic-resources`                                  | The add-on: its rules, for any rule set.                                            |
 | `strategic-resources-civ1`, `strategic-resources-civ2` | What each set's units and city improvements use.                                    |
+| `strategic-resources-deals`                            | Lending a resource in a deal, in a game that also has agreements.                   |
 | `ui-strategic-resources`                               | What the renderer shows of it: deposits on the map, what you have, the Civilopedia. |
 
 The deposits themselves, who holds them and what uses them are

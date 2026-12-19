@@ -3,25 +3,42 @@
 const fs = require('fs');
 const path = require('path');
 
+const versionOf = (directory) =>
+    JSON.parse(fs.readFileSync(path.join(directory, 'package.json'), 'utf8'))
+      .version,
+  // Whether release `version` came before `other`.
+  isOlder = (version, other) =>
+    version.localeCompare(other, 'en', { numeric: true }) < 0;
+
 // `SR_WITH`: other plugins' repositories to play with, comma separated, whose `packages/*` are copied in too.
 module.exports = (webRenderer) => {
-  // The engine packages a web-renderer that doesn't offer the add-on yet hasn't got, as this repository installed them.
-  ['core-resource', 'base-strategic-resources'].forEach((name) => {
-    const target = path.join(webRenderer, 'node_modules/@civ-clone', name);
-
-    if (!fs.existsSync(target)) {
-      fs.cpSync(
-        fs.realpathSync(
+  // The engine packages a web-renderer hasn't got yet, or has an older release of, as this repository installed them.
+  ['core-agreement', 'core-resource', 'base-strategic-resources'].forEach(
+    (name) => {
+      const source = fs.realpathSync(
           path.resolve(__dirname, '../node_modules/@civ-clone', name)
         ),
-        target,
-        {
-          recursive: true,
-          filter: (file) => path.basename(file) !== 'node_modules',
-        }
-      );
+        target = path.join(webRenderer, 'node_modules/@civ-clone', name),
+        link = fs.lstatSync(target, { throwIfNoEntry: false });
+
+      if (
+        link !== undefined &&
+        !isOlder(versionOf(target), versionOf(source))
+      ) {
+        return;
+      }
+
+      // A link is a release the checkout installed: the link alone is taken out, never what it points at.
+      if (link?.isSymbolicLink()) {
+        fs.unlinkSync(target);
+      }
+
+      fs.cpSync(source, target, {
+        recursive: true,
+        filter: (file) => path.basename(file) !== 'node_modules',
+      });
     }
-  });
+  );
 
   [
     path.resolve(__dirname, '..'),

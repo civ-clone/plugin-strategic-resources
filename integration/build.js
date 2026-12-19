@@ -89,6 +89,16 @@ module.exports = async (webRenderer, outfile) => {
     (name) => name !== 'core-territory'
   );
 
+  // Nothing the checkout offers has agreements until the Deals add-on does, and resources can be lent only in a game with
+  //  them, so each rule set is given them here.
+  ['civ1', 'civ2'].forEach((set) => {
+    const { plugins } = details['civ-clone'].sets[set];
+
+    if (!plugins.includes('@civ-clone/core-agreement')) {
+      plugins.push('@civ-clone/core-agreement');
+    }
+  });
+
   try {
     fs.writeFileSync(manifest, JSON.stringify(details, null, 2));
     execFileSync(process.execPath, ['buildPluginList.js'], {
