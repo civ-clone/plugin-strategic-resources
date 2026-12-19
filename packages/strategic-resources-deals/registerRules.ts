@@ -17,7 +17,7 @@ import TermValue from '@civ-clone/core-deal/Rules/TermValue';
 import valueTo from './value';
 import { defaultGame } from '@civ-clone/core-game/defaultGame';
 import { strategicResources } from '@civ-clone/base-strategic-resources/Resources';
-import { supplied } from '@civ-clone/core-resource/holdings';
+import { free, supplied } from '@civ-clone/core-resource/holdings';
 
 /** Lending a strategic resource as a term of a deal in `game`. */
 export const register = (game: Game): void => {
@@ -76,7 +76,8 @@ export const register = (game: Game): void => {
           lentBy(game, player, ResourceType)
       )
     ),
-    // What their deposits supply no longer covers what they lend: one was lost, or its mine pillaged. Nobody is blamed.
+    // What their deposits supply no longer covers what they lend, or leaves them short themselves: one was lost, or its
+    //  mine pillaged. Nobody is blamed. They can't end it by building, as that takes one that is free.
     new AgreementEnds(
       'strategic-resources-deals:agreement/ends/uncovered',
       new Effect(
@@ -86,8 +87,9 @@ export const register = (game: Game): void => {
             .some(
               (term) =>
                 term instanceof ResourceTerm &&
-                lentBy(game, giver, term.resource()) >
-                  supplied(game, giver, term.resource())
+                (lentBy(game, giver, term.resource()) >
+                  supplied(game, giver, term.resource()) ||
+                  free(game, giver, term.resource()) < 0)
             )
             ? { brokenBy: null, reason: 'uncovered' }
             : null

@@ -83,7 +83,7 @@ i18next.addResources('en', 'default', {
   // On the Deals add-on's table. Its name for the resource is `resource`.
   'Deals.kind.ResourceTerm': 'Resources',
   'Deals.name.ResourceTerm': '{{resource}} on loan',
-  'Deals.words.ResourceTerm': 'the loan of {{count}} {{resource}}',
+  'Deals.words.ResourceTerm': 'the loan of {{resource}} ({{count}})',
   'Civilopedia.section.strategic-resource': 'Strategic resources',
   'Civilopedia.kind.strategic-resource': 'Strategic resource',
   // A build that's finished, or would be, with none of what it needs free.

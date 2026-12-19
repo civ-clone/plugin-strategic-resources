@@ -15,13 +15,12 @@ const holdings_1 = require("@civ-clone/core-resource/holdings");
 const Resources_1 = require("@civ-clone/base-strategic-resources/Resources");
 /** Asking another player to lend a strategic resource, on `game`'s table. */
 const register = (game) => game.rules.register(new TermAsked_1.default('strategic-resources-table:asked', (0, criteria_1.choosing)(ResourceTerm_1.default), 
-// With an embassy, what the other could spare, and how much of it. Without one, any resource the player knows of,
-//  as they can't tell what the other has.
+// With an embassy, what the other could spare, and how much of it. Without one, any resource, as they can't tell what
+//  the other has. Either way, only of those the player knows of.
 new Effect_1.default((from, to, kind) => (0, embassy_1.hasEmbassy)({ interactionRegistry: game.interactions, ruleRegistry: game.rules }, to, from)
-    ? (0, terms_1.choicesOf)(from, to, kind, game.rules).map((term) => ({
-        term,
-        most: term.amount(),
-    }))
+    ? (0, terms_1.choicesOf)(from, to, kind, game.rules)
+        .filter((term) => (0, holdings_1.knows)(game, to, term.resource()))
+        .map((term) => ({ term, most: term.amount() }))
     : Resources_1.strategicResources
         .filter((ResourceType) => (0, holdings_1.knows)(game, to, ResourceType))
         .map((ResourceType) => ({

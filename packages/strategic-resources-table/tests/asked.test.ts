@@ -66,7 +66,8 @@ describe('asking for a resource', () => {
   });
 
   it('is of what the other could spare, and up to how much, with one', () => {
-    const { a, asked, b, game } = setUp([HorsesResource]);
+    const { a, asked, b, game } = setUp([HorsesResource, IronResource]),
+      unknowing = setUp([HorsesResource]);
 
     game.rules.register(
       new HasEmbassy(
@@ -76,6 +77,10 @@ describe('asking for a resource', () => {
       )
     );
     assert.deepStrictEqual(asked(), [[IronResource, 3, true, 3]]);
+
+    // Nothing is said of one they haven't discovered.
+    unknowing.game.rules.register(new HasEmbassy(new Effect(() => true)));
+    assert.deepStrictEqual(unknowing.asked(), []);
   });
 
   it('says nothing of other kinds of term', () => {

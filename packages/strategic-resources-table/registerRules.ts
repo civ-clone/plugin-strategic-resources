@@ -17,18 +17,17 @@ export const register = (game: Game): void =>
     new TermAsked(
       'strategic-resources-table:asked',
       choosing(ResourceTerm) as any,
-      // With an embassy, what the other could spare, and how much of it. Without one, any resource the player knows of,
-      //  as they can't tell what the other has.
+      // With an embassy, what the other could spare, and how much of it. Without one, any resource, as they can't tell what
+      //  the other has. Either way, only of those the player knows of.
       new Effect((from: Player, to: Player, kind: TermType): Asked[] =>
         hasEmbassy(
           { interactionRegistry: game.interactions, ruleRegistry: game.rules },
           to,
           from
         )
-          ? choicesOf(from, to, kind, game.rules).map((term) => ({
-              term,
-              most: (term as ResourceTerm).amount(),
-            }))
+          ? (choicesOf(from, to, kind, game.rules) as ResourceTerm[])
+              .filter((term) => knows(game, to, term.resource()))
+              .map((term) => ({ term, most: term.amount() }))
           : strategicResources
               .filter((ResourceType) => knows(game, to, ResourceType))
               .map((ResourceType) => ({

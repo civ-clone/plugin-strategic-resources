@@ -18,9 +18,15 @@ export const SPARE = 1;
 export const LENT = 1;
 
 /**
+ * What their last one is: without it they can build nothing that needs it. It is below `FIRST` less what a lender might
+ *  stop giving, so one who is really short can still borrow it, but nobody lends theirs only to borrow another's.
+ */
+export const LENT_LAST = 3;
+
+/**
  * What `term` is worth to `player`, in gold, over as long as it would be lent. To whoever borrows it, the most if they
  *  are short of it, and nothing if they don't know what it is yet. To its lender, a little, as they give up what they
- *  might have used it for.
+ *  might have used it for, and more if it leaves them with none.
  */
 export const valueTo = (
   game: Game,
@@ -31,7 +37,9 @@ export const valueTo = (
     turns = lengthOf(game, new Deal(term.from(), term.to(), term));
 
   if (player === term.from()) {
-    return -amount * LENT * turns;
+    const last = held(game, player, term.resource()) <= amount;
+
+    return -(amount * LENT + (last ? LENT_LAST - LENT : 0)) * turns;
   }
 
   if (player !== term.to() || !knows(game, player, term.resource())) {
