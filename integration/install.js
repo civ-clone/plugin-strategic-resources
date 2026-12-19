@@ -40,13 +40,34 @@ module.exports = (webRenderer) => {
     }
   );
 
-  [
-    path.resolve(__dirname, '..'),
-    ...(process.env.SR_WITH ?? '').split(',').filter(Boolean),
-  ].forEach((repository) => {
+  const repositories = [
+      path.resolve(__dirname, '..'),
+      ...(process.env.SR_WITH ?? '').split(',').filter(Boolean),
+    ],
+    namesIn = (repository) => fs.readdirSync(path.join(repository, 'packages')),
+    brought = new Set(repositories.flatMap(namesIn)),
+    // The renderer refuses a package that waits for one it hasn't got, as `main` hasn't got Deals.
+    waitsForMissing = (directory) =>
+      [
+        JSON.parse(
+          fs.readFileSync(path.join(directory, 'package.json'), 'utf8')
+        )['civ-clone']?.when ?? [],
+      ]
+        .flat()
+        .some(
+          (name) =>
+            !brought.has(path.basename(name)) &&
+            !fs.existsSync(path.join(webRenderer, 'node_modules', name))
+        );
+
+  repositories.forEach((repository) => {
     const packages = path.join(repository, 'packages');
 
-    fs.readdirSync(packages).forEach((name) => {
+    namesIn(repository).forEach((name) => {
+      if (waitsForMissing(path.join(packages, name))) {
+        return;
+      }
+
       const target = path.join(webRenderer, 'node_modules/@civ-clone', name);
 
       // A link is a release the checkout installed: the link alone is taken out, never what it points at.
