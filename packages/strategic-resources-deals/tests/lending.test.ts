@@ -38,7 +38,7 @@ describe('lending a resource', () => {
     const game = new Game(),
       [a, b, c] = [1, 2, 3].map(() => new Player(game.rules)),
       knowing = new Set([a]),
-      // Who has riders besides `a`.
+      // Who has how many riders, where it isn't as set up.
       others = new Map<Player, number>(),
       tiles = amounts.map((_, x) => ({
         x: () => x,
@@ -64,7 +64,9 @@ describe('lending a resource', () => {
       units: {
         getByPlayer: (player: Player) =>
           Array.from(
-            { length: player === a ? riders : others.get(player) ?? 0 },
+            {
+              length: others.get(player) ?? (player === a ? riders : 0),
+            },
             () => new Rider()
           ),
       },
@@ -232,7 +234,7 @@ describe('lending a resource', () => {
     assert.deepStrictEqual(has(a, b, c), [0, 1, 0]);
     assert.deepStrictEqual(game.extension(brokenAgreements).entries(), []);
 
-    // A lender who still covers what they lend keeps it, however much they use themselves.
+    // A lender who still covers what they lend keeps it.
     game.rules.process(TurnStart, a);
     assert.deepStrictEqual(
       game
@@ -241,6 +243,40 @@ describe('lending a resource', () => {
         .map((agreement: Agreement) => agreement.other()),
       [b]
     );
+  });
+
+  it('ends when a lost deposit leaves the lender short of what they use', async () => {
+    const { a, b, found, game, has, lent } = setUp([2, 2], 2);
+
+    await lent(a, b, 2);
+    game.rules.process(TurnStart, a);
+    assert.deepStrictEqual(has(a, b), [2, 2]);
+
+    // What is left would cover the loan, or their riders, not both.
+    game.extension(deposits).unregister(found[1]);
+    game.rules.process(TurnStart, a);
+    assert.deepStrictEqual(has(a, b), [2, 0]);
+    assert.deepStrictEqual(game.extension(brokenAgreements).entries(), []);
+  });
+
+  it('costs the lender more where it is the last they have, but less than one who is short would pay', () => {
+    const { a, b, game, knowing, others } = setUp([3]),
+      worth = (player: Player, amount: number) =>
+        valueOf(
+          new ResourceTerm(a, b, HorsesResource, amount),
+          player,
+          game.rules
+        ) / 30;
+
+    knowing.add(b);
+    assert.deepStrictEqual(
+      [1, 2, 3].map((amount) => worth(a, amount)),
+      [-1, -2, -5]
+    );
+    // All three leave the borrower only with one to build with and two over: not worth it. Short of them, it is.
+    assert.strictEqual(worth(b, 3), 4 + 2);
+    others.set(b, 3);
+    assert.strictEqual(worth(b, 3), 3 * 8);
   });
 
   it('is still lent after a save', () => {

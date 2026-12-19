@@ -50,10 +50,13 @@ lend each other resources:
 
 - A player can lend what their own deposits supply, less what they use and lend already. What they borrow can't be lent
   on.
+- On the Deals add-on's table, a player with an embassy can ask for what the other could spare. Without one they can ask
+  for any resource they know of, and may be refused.
+- Computer players lend to each other, and pay gold each turn for what they borrow. They want more for the last they have.
 - What's borrowed counts from the moment it's agreed, even for a player who doesn't know the resource. It shows them no
   deposits.
 - It goes back after as many of the lender's turns as agreements run for, 30 unless the rule set says otherwise.
-- It goes back sooner if the lender's deposits no longer cover what they lend: the newest loan ends first, and nobody is
+- It goes back sooner if the lender loses a deposit and is left short, or no longer covers what they lend: the newest loan ends first, and nobody is
   blamed. It also does if the two go to war, if either is defeated or breaks the agreement off, or if anything else on the
   same agreement isn't given.
 
@@ -64,6 +67,7 @@ lend each other resources:
 | `strategic-resources`                                  | The add-on: its rules, for any rule set.                                            |
 | `strategic-resources-civ1`, `strategic-resources-civ2` | What each set's units and city improvements use.                                    |
 | `strategic-resources-deals`                            | Lending a resource in a deal, in a game that also has agreements.                   |
+| `strategic-resources-table`                            | What a player may ask to be lent on the Deals add-on's table.                       |
 | `ui-strategic-resources`                               | What the renderer shows of it: deposits on the map, what you have, the Civilopedia. |
 
 The deposits themselves, who holds them and what uses them are

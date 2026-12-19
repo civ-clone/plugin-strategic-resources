@@ -32,12 +32,14 @@ const register = (game) => {
             amount <= (0, lending_1.spare)(game, lent.from(), lent.resource()));
     })), new TermValue_1.default('strategic-resources-deals:value', (0, criteria_1.termIs)(ResourceTerm_1.default), new Effect_1.default((term, player) => (0, value_1.default)(game, term, player))), new Rules_1.ResourceLent('strategic-resources-deals:lent', new Effect_1.default((player, ResourceType) => (0, lending_1.borrowedBy)(game, player, ResourceType) -
         (0, lending_1.lentBy)(game, player, ResourceType))), 
-    // What their deposits supply no longer covers what they lend: one was lost, or its mine pillaged. Nobody is blamed.
+    // What their deposits supply no longer covers what they lend, or leaves them short themselves: one was lost, or its
+    //  mine pillaged. Nobody is blamed. They can't end it by building, as that takes one that is free.
     new AgreementEnds_1.default('strategic-resources-deals:agreement/ends/uncovered', new Effect_1.default((agreement, giver) => agreement
         .running(giver)
         .some((term) => term instanceof ResourceTerm_1.default &&
-        (0, lending_1.lentBy)(game, giver, term.resource()) >
-            (0, holdings_1.supplied)(game, giver, term.resource()))
+        ((0, lending_1.lentBy)(game, giver, term.resource()) >
+            (0, holdings_1.supplied)(game, giver, term.resource()) ||
+            (0, holdings_1.free)(game, giver, term.resource()) < 0))
         ? { brokenBy: null, reason: 'uncovered' }
         : null)));
 };
