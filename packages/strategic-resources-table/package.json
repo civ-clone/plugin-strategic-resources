@@ -19,7 +19,7 @@
     ]
   },
   "peerDependencies": {
-    "@civ-clone/base-diplomacy": "^0.1.11",
+    "@civ-clone/base-diplomacy": "^0.1.14",
     "@civ-clone/base-strategic-resources": "^0.1.0",
     "@civ-clone/core-deal": "^0.1.0",
     "@civ-clone/core-game": "^0.1.20",
