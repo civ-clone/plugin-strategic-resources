@@ -13,6 +13,7 @@ import ResourceTerm from '@civ-clone/strategic-resources-deals/ResourceTerm';
 import Term from '@civ-clone/core-deal/Term';
 import TermAsked from '@civ-clone/deals/Rules/TermAsked';
 import TermChoices from '@civ-clone/core-deal/Rules/TermChoices';
+import TermOffered from '@civ-clone/base-diplomacy/Rules/TermOffered';
 import TermInRules from '@civ-clone/core-deal/Rules/TermInRules';
 import { choosing } from '@civ-clone/core-deal/criteria';
 import register from '../registerRules';
@@ -85,5 +86,16 @@ describe('asking for a resource', () => {
 
   it('says nothing of other kinds of term', () => {
     assert.deepStrictEqual(setUp([HorsesResource]).asked(Term), []);
+  });
+
+  it('can be offered by one person to another, and no other kind is for this to say', () => {
+    const { a, b, game } = setUp([IronResource]),
+      offered = (term: Term) =>
+        game.rules.process(TermOffered, term, null as any, null as any);
+
+    assert.deepStrictEqual(offered(new ResourceTerm(a, b, IronResource, 1)), [
+      true,
+    ]);
+    assert.deepStrictEqual(offered(new Term(a, b)), []);
   });
 });

@@ -16,7 +16,7 @@
     "@civ-clone/base-city-improvement-nuclearplant": "^0.1.0",
     "@civ-clone/base-civilization-barbarian": "^0.1.1",
     "@civ-clone/base-difficulty": "^0.1.0",
-    "@civ-clone/base-diplomacy": "^0.1.11",
+    "@civ-clone/base-diplomacy": "^0.1.14",
     "@civ-clone/base-government-monarchy": "^0.1.0",
     "@civ-clone/base-science-advance-atomictheory": "^0.1.0",
     "@civ-clone/base-science-advance-horsebackriding": "^0.1.0",

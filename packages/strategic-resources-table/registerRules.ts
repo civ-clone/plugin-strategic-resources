@@ -3,17 +3,26 @@ import Effect from '@civ-clone/core-rule/Effect';
 import Game from '@civ-clone/core-game/Game';
 import Player from '@civ-clone/core-player/Player';
 import ResourceTerm from '@civ-clone/strategic-resources-deals/ResourceTerm';
+import TermOffered from '@civ-clone/base-diplomacy/Rules/TermOffered';
 import { TermType } from '@civ-clone/core-deal/Term';
 import { choicesOf } from '@civ-clone/core-deal/terms';
-import { choosing } from '@civ-clone/core-deal/criteria';
+import { choosing, termIs } from '@civ-clone/core-deal/criteria';
 import { defaultGame } from '@civ-clone/core-game/defaultGame';
 import { hasEmbassy } from '@civ-clone/base-diplomacy/lib/embassy';
 import { knows } from '@civ-clone/core-resource/holdings';
 import { strategicResources } from '@civ-clone/base-strategic-resources/Resources';
 
-/** Asking another player to lend a strategic resource, on `game`'s table. */
+/**
+ * Asking another player to lend a strategic resource, on `game`'s table, and one person offering another such a loan outside
+ *  any talks.
+ */
 export const register = (game: Game): void =>
   game.rules.register(
+    new TermOffered(
+      'strategic-resources-table:offered',
+      termIs(ResourceTerm),
+      new Effect((): boolean => true)
+    ),
     new TermAsked(
       'strategic-resources-table:asked',
       choosing(ResourceTerm) as any,
