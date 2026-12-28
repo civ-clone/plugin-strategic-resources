@@ -39,6 +39,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.registerImprovements = exports.MINE_TURNS = exports.OIL_WELL_TURNS = exports.CAMP_TURNS = exports.OIL_WELL_PRODUCTION = exports.CAMP_FOOD = exports.MINE_PRODUCTION = exports.DEPOSIT_PRODUCTION = void 0;
 const BuildCamp_1 = require("./BuildCamp");
 const BuildOilWell_1 = require("./BuildOilWell");
+const busy_1 = require("./busy");
 const CampSite_1 = require("./CampSite");
 const improvements_1 = require("./improvements");
 const Priorities_1 = require("@civ-clone/core-rule/Priorities");
@@ -63,6 +64,7 @@ const PillageTarget_1 = __importDefault(require("@civ-clone/base-unit-action-pil
 const Pillageable_1 = __importDefault(require("@civ-clone/base-unit-action-pillage/Rules/Pillageable"));
 const Production_1 = __importDefault(require("@civ-clone/base-terrain-yield-production/Production"));
 const Removed_1 = __importDefault(require("@civ-clone/core-tile-improvement/Rules/Removed"));
+const SharedJob_1 = __importDefault(require("@civ-clone/core-unit/Rules/SharedJob"));
 const TerrainChanged_1 = __importDefault(require("@civ-clone/core-world/Rules/TerrainChanged"));
 const TerrainJobTiles_1 = __importDefault(require("@civ-clone/base-strategy-terrain-work/Rules/TerrainJobTiles"));
 const TerrainJobs_1 = __importDefault(require("@civ-clone/base-strategy-terrain-work/Rules/TerrainJobs"));
@@ -189,6 +191,8 @@ const registerImprovements = (game) => {
         improvement: Improvement,
         effect: (unit, to, from = unit.tile()) => new ActionType(from, to, unit, game.rules, game.turn, game.pendingEffects),
     })), { ruleRegistry: game.rules }), jobTurns('BuildCamp', BuildCamp_1.BuildCamp, exports.CAMP_TURNS), jobTurns('BuildOilWell', BuildOilWell_1.BuildOilWell, exports.OIL_WELL_TURNS), 
+    // Both are terrain work, so workers build them together where the rules have them share it, as they do a mine.
+    new SharedJob_1.default('strategic-resources:unit/shared-job', new Criterion_1.default((BusyRule) => [busy_1.BuildingCamp, busy_1.BuildingOilWell].includes(BusyRule)), new Effect_1.default(() => true)), 
     // The set says how long a mine takes only where it lets one be dug: elsewhere it would be there at once.
     jobTurns('BuildMine', BuildMine_1.default, exports.MINE_TURNS, new Criterion_1.default((unit) => !minedByTheSet(unit.tile().terrain()))), 
     // One takes the place of another, as a set's mine and irrigation do.
