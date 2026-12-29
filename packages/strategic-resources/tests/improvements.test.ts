@@ -21,7 +21,7 @@ import PillageTarget from '@civ-clone/base-unit-action-pillage/Rules/PillageTarg
 import Player from '@civ-clone/core-player/Player';
 import Refining from '@civ-clone/base-science-advance-refining/Refining';
 import Road from '@civ-clone/base-tile-improvement-road/Road';
-import SharedWork from '@civ-clone/core-unit/Rules/SharedWork';
+import SharedWork, { WorkSharing } from '@civ-clone/core-unit/Rules/SharedWork';
 import SteamEngine from '@civ-clone/base-science-advance-steamengine/SteamEngine';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import TerrainJobTiles from '@civ-clone/base-strategy-terrain-work/Rules/TerrainJobTiles';
@@ -214,11 +214,9 @@ const strategic = depositSources.flatMap(({ features }) => features);
         );
         game.rules.register(
           new SharedWork(
-            new Effect(() => ({
-              keepsWork: false,
-              takesFrom: (unit: Unit, others: Unit[]): Unit[] => others,
-              units: game.units,
-            }))
+            new Effect(
+              (): WorkSharing => ({ keepsWork: false, units: game.units })
+            )
           )
         );
         workers
