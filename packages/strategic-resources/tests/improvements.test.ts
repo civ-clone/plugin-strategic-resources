@@ -1,4 +1,6 @@
 import * as assert from 'assert';
+import { COMPLETE as CAMP_COMPLETE } from '../BuildCamp';
+import { COMPLETE as OIL_WELL_COMPLETE } from '../BuildOilWell';
 import { Camp, OilWell } from '../improvements';
 import {
   CoalResource,
@@ -19,11 +21,14 @@ import PillageTarget from '@civ-clone/base-unit-action-pillage/Rules/PillageTarg
 import Player from '@civ-clone/core-player/Player';
 import Refining from '@civ-clone/base-science-advance-refining/Refining';
 import Road from '@civ-clone/base-tile-improvement-road/Road';
+import SharedWork, { WorkSharing } from '@civ-clone/core-unit/Rules/SharedWork';
 import SteamEngine from '@civ-clone/base-science-advance-steamengine/SteamEngine';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import TerrainJobTiles from '@civ-clone/base-strategy-terrain-work/Rules/TerrainJobTiles';
 import TerrainJobs from '@civ-clone/base-strategy-terrain-work/Rules/TerrainJobs';
 import Tile from '@civ-clone/core-world/Tile';
+import Unit from '@civ-clone/core-unit/Unit';
+import Effect from '@civ-clone/core-rule/Effect';
 import { depositSources } from '@civ-clone/base-strategic-resources/sources';
 import TileOwner, { tileOwners } from '@civ-clone/core-territory/TileOwner';
 import { deposits } from '@civ-clone/core-resource/Deposit';
@@ -186,6 +191,65 @@ const strategic = depositSources.flatMap(({ features }) => features);
       // Cleared, with its animals: nothing is left to camp by.
       wooded.setTerrain(new Grassland(game.rules) as Terrain);
       assert.deepStrictEqual(setting.names(wooded), []);
+    });
+
+    // civ-clone/web-renderer#1059
+    it('have workers build a Camp or an Oil Well together, where the rules have them share their work', async () => {
+      for (const [Terrain, ResourceType, AdvanceType, name] of [
+        [Grassland, HorsesResource, HorsebackRiding, 'Camp'],
+        [Desert, OilResource, Refining, 'OilWell'],
+      ] as const) {
+        const { at, deposit, game, learn, names, worker } = await setUp(
+            set,
+            Terrain
+          ),
+          tile = at(5, 5),
+          workers = [worker(tile), worker(tile)];
+
+        // Where an order says what finishing it does is the packages' own registry, not this game's.
+        [CAMP_COMPLETE, OIL_WELL_COMPLETE].forEach((handler) =>
+          game.pendingEffects.handler(handler, (effect, action) =>
+            pendingEffects.discharge(effect, action)
+          )
+        );
+        game.rules.register(
+          new SharedWork(
+            new Effect(
+              (): WorkSharing => ({ keepsWork: false, units: game.units })
+            )
+          )
+        );
+        workers
+          .filter((unit) => !game.units.includes(unit))
+          .forEach((unit) => game.units.register(unit));
+        deposit(tile, ResourceType);
+        learn(AdvanceType);
+        workers.forEach((unit) =>
+          unit.action(
+            unit
+              .actions(tile)
+              .find((action) => action.constructor.name === `Build${name}`)!
+          )
+        );
+
+        let turns = 0;
+
+        while (workers.some((unit) => unit.busy()) && turns < 20) {
+          turns++;
+          game.turn.increment();
+          workers.forEach((unit) => {
+            const busy = unit.busy();
+
+            if (busy?.validate()) {
+              busy.process();
+            }
+          });
+        }
+
+        // 3 and 10 turns' work, 2 of it done as they were given the order.
+        assert.strictEqual(turns, name === 'Camp' ? 1 : 4, name);
+        assert.ok(names(tile).includes(name));
+      }
     });
 
     it('dig a mine on iron, coal and uranium whatever the terrain, in no less than its turns, and on no tile without', async () => {

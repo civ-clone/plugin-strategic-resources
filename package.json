@@ -62,7 +62,7 @@
     "@civ-clone/core-terrain-feature": "^0.1.5",
     "@civ-clone/core-territory": "^0.1.2",
     "@civ-clone/core-tile-improvement": "^0.1.6",
-    "@civ-clone/core-unit": "^0.1.36",
+    "@civ-clone/core-unit": "^0.1.41",
     "@civ-clone/core-world": "^0.1.27",
     "@civ-clone/core-world-generator": "^0.1.0",
     "@civ-clone/core-yield": "^0.1.6",

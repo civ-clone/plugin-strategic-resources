@@ -1,5 +1,6 @@
 import { BuildCamp } from './BuildCamp';
 import { BuildOilWell } from './BuildOilWell';
+import { BuildingCamp, BuildingOilWell } from './busy';
 import { CampSite } from './CampSite';
 import { Camp, OilWell } from './improvements';
 import { High, Low } from '@civ-clone/core-rule/Priorities';
@@ -14,6 +15,7 @@ import Action from '@civ-clone/core-unit/Action';
 import Advance from '@civ-clone/core-science/Advance';
 import Available from '@civ-clone/core-tile-improvement/Rules/Available';
 import BuildMine from '@civ-clone/base-unit-action-build-mine/BuildMine';
+import Busy from '@civ-clone/core-unit/Rules/Busy';
 import Built from '@civ-clone/core-tile-improvement/Rules/Built';
 import City from '@civ-clone/core-city/City';
 import Complete from '@civ-clone/core-science/Rules/Complete';
@@ -36,6 +38,7 @@ import Player from '@civ-clone/core-player/Player';
 import PlayerResearch from '@civ-clone/core-science/PlayerResearch';
 import Production from '@civ-clone/base-terrain-yield-production/Production';
 import Removed from '@civ-clone/core-tile-improvement/Rules/Removed';
+import SharedJob from '@civ-clone/core-unit/Rules/SharedJob';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import TerrainChanged from '@civ-clone/core-world/Rules/TerrainChanged';
 import TerrainFeature from '@civ-clone/core-terrain-feature/TerrainFeature';
@@ -292,6 +295,14 @@ export const registerImprovements = (game: Game): void => {
     ),
     jobTurns('BuildCamp', BuildCamp, CAMP_TURNS),
     jobTurns('BuildOilWell', BuildOilWell, OIL_WELL_TURNS),
+    // Both are terrain work, so workers build them together where the rules have them share it, as they do a mine.
+    new SharedJob(
+      'strategic-resources:unit/shared-job',
+      new Criterion((BusyRule: typeof Busy): boolean =>
+        [BuildingCamp, BuildingOilWell].includes(BusyRule)
+      ),
+      new Effect((): boolean => true)
+    ),
     // The set says how long a mine takes only where it lets one be dug: elsewhere it would be there at once.
     jobTurns(
       'BuildMine',
