@@ -12,12 +12,16 @@
     "civ-clone-plugin"
   ],
   "civ-clone": {
+    "importsOnly": [
+      "@civ-clone/base-deal-term-resource"
+    ],
     "when": [
       "@civ-clone/strategic-resources",
       "@civ-clone/core-agreement"
     ]
   },
   "peerDependencies": {
+    "@civ-clone/base-deal-term-resource": "^0.1.0",
     "@civ-clone/base-strategic-resources": "^0.1.0",
     "@civ-clone/core-agreement": "^0.1.0",
     "@civ-clone/core-deal": "^0.1.0",
