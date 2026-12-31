@@ -89,6 +89,20 @@ module.exports = async (webRenderer, outfile) => {
     (name) => name !== 'core-territory'
   );
 
+  // What was copied in, rather than installed, is in no rule set, and only imported (`importsOnly`).
+  if (
+    !fs
+      .lstatSync(
+        path.join(
+          webRenderer,
+          'node_modules/@civ-clone/base-deal-term-resource'
+        )
+      )
+      .isSymbolicLink()
+  ) {
+    details['civ-clone'].excludes.push('base-deal-term-resource');
+  }
+
   // Nothing the checkout offers has agreements until the Deals add-on does, and resources can be lent only in a game with
   //  them, so each rule set is given them here.
   ['civ1', 'civ2'].forEach((set) => {

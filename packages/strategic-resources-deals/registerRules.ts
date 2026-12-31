@@ -24,7 +24,8 @@ export const register = (game: Game): void => {
       resources: strategicResources,
       spare: (from, to, resource) =>
         spare(game, from, resource as typeof Resource),
-      // One was lost, or its mine pillaged. They can't end it by building, as that takes one that is free.
+      // Not once a deposit was lost, or its mine pillaged, so that there is less than they lend, or than they use besides.
+      //  They can't end it by building, as that takes one that is free.
       isCovered: (loan) => {
         const giver = loan.from(),
           resource = loan.resource() as typeof Resource;

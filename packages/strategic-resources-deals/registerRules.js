@@ -22,7 +22,8 @@ const register = (game) => {
     game.rules.register(...(0, lendingRules_1.lendingRules)('strategic-resources-deals', {
         resources: Resources_1.strategicResources,
         spare: (from, to, resource) => (0, lending_1.spare)(game, from, resource),
-        // One was lost, or its mine pillaged. They can't end it by building, as that takes one that is free.
+        // Not once a deposit was lost, or its mine pillaged, so that there is less than they lend, or than they use besides.
+        //  They can't end it by building, as that takes one that is free.
         isCovered: (loan) => {
             const giver = loan.from(), resource = loan.resource();
             return ((0, lending_1.lentBy)(game, giver, resource) <= (0, holdings_1.supplied)(game, giver, resource) &&
