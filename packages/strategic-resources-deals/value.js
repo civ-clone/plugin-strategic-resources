@@ -26,15 +26,15 @@ exports.LENT_LAST = 3;
  *  might have used it for, and more if it leaves them with none.
  */
 const valueTo = (game, term, player) => {
-    const amount = term.amount(), turns = (0, agreeing_1.lengthOf)(game, new Deal_1.default(term.from(), term.to(), term));
+    const amount = term.amount(), resource = term.resource(), turns = (0, agreeing_1.lengthOf)(game, new Deal_1.default(term.from(), term.to(), term));
     if (player === term.from()) {
-        const last = (0, holdings_1.held)(game, player, term.resource()) <= amount;
+        const last = (0, holdings_1.held)(game, player, resource) <= amount;
         return -(amount * exports.LENT + (last ? exports.LENT_LAST - exports.LENT : 0)) * turns;
     }
-    if (player !== term.to() || !(0, holdings_1.knows)(game, player, term.resource())) {
+    if (player !== term.to() || !(0, holdings_1.knows)(game, player, resource)) {
         return 0;
     }
-    const has = (0, holdings_1.held)(game, player, term.resource()), missing = Math.min(amount, Math.max(0, (0, holdings_1.used)(game, player, term.resource()) - has)), first = has <= 0 && missing === 0 ? Math.min(1, amount) : 0;
+    const has = (0, holdings_1.held)(game, player, resource), missing = Math.min(amount, Math.max(0, (0, holdings_1.used)(game, player, resource) - has)), first = has <= 0 && missing === 0 ? Math.min(1, amount) : 0;
     return ((missing * exports.SHORT + first * exports.FIRST + (amount - missing - first) * exports.SPARE) *
         turns);
 };

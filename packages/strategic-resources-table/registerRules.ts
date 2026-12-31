@@ -2,6 +2,7 @@ import TermAsked, { Asked } from '@civ-clone/deals/Rules/TermAsked';
 import Effect from '@civ-clone/core-rule/Effect';
 import Game from '@civ-clone/core-game/Game';
 import Player from '@civ-clone/core-player/Player';
+import Resource from '@civ-clone/core-resource/Resource';
 import ResourceTerm from '@civ-clone/strategic-resources-deals/ResourceTerm';
 import TermOffered from '@civ-clone/base-diplomacy/Rules/TermOffered';
 import { TermType } from '@civ-clone/core-deal/Term';
@@ -35,7 +36,9 @@ export const register = (game: Game): void =>
           from
         )
           ? (choicesOf(from, to, kind, game.rules) as ResourceTerm[])
-              .filter((term) => knows(game, to, term.resource()))
+              .filter((term) =>
+                knows(game, to, term.resource() as typeof Resource)
+              )
               .map((term) => ({ term, most: term.amount() }))
           : strategicResources
               .filter((ResourceType) => knows(game, to, ResourceType))

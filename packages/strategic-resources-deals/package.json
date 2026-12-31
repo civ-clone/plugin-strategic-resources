@@ -18,6 +18,7 @@
     ]
   },
   "peerDependencies": {
+    "@civ-clone/base-deal-term-resource": "^0.1.0",
     "@civ-clone/base-strategic-resources": "^0.1.0",
     "@civ-clone/core-agreement": "^0.1.0",
     "@civ-clone/core-deal": "^0.1.0",
