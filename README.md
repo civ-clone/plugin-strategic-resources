@@ -72,7 +72,9 @@ lend each other resources:
 
 The deposits themselves, who holds them and what uses them are
 [`core-resource`](https://github.com/civ-clone/core-resource), and the five resources and where each is found are
-[`base-strategic-resources`](https://github.com/civ-clone/base-strategic-resources), both on npm.
+[`base-strategic-resources`](https://github.com/civ-clone/base-strategic-resources), both on npm. So are the term by which
+one is lent and the rules of lending it,
+[`base-deal-term-resource`](https://github.com/civ-clone/base-deal-term-resource).
 
 ## Development
 
