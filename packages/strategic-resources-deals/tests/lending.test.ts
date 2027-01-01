@@ -259,6 +259,24 @@ describe('lending a resource', () => {
     assert.deepStrictEqual(game.extension(brokenAgreements).entries(), []);
   });
 
+  it('ends when what the lender has left is only what they borrow', async () => {
+    const { a, b, c, found, game, has, lent } = setUp([1]);
+
+    await lent(a, b, 1);
+    // What they're lent isn't theirs to lend on, though it would cover the loan.
+    game
+      .extension(agreements)
+      .register(
+        new Agreement(c, a, [new ResourceTerm(c, a, HorsesResource, 1)], 30, 1)
+      );
+    game.extension(deposits).unregister(found[0]);
+    assert.deepStrictEqual(has(a, b), [0, 1]);
+
+    game.rules.process(TurnStart, a);
+    assert.deepStrictEqual(has(a, b), [1, 0]);
+    assert.deepStrictEqual(game.extension(brokenAgreements).entries(), []);
+  });
+
   it('costs the lender more where it is the last they have, but less than one who is short would pay', () => {
     const { a, b, game, knowing, others } = setUp([3]),
       worth = (player: Player, amount: number) =>
